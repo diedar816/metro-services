@@ -1,0 +1,85 @@
+stages:
+  - previus
+  - images
+  - deploy
+
+variables:
+   DOCKER_DIR: "."
+   OPENSHIFT_REPOSITORY_IMAGE_DEV: "$OPENSHIFT_REPOSITORY_SERVER_DEV/inventario-qa/inventario-backend"
+   OPENSHIFT_REPOSITORY_IMAGE_PROD: "$OPENSHIFT_REPOSITORY_SERVER_PROD/inventario/inventario-backend"
+   NAME_IMAGE: inventario-backend
+
+before_script:
+ - echo 'Start Jon to CI/CD inventario-backend'
+ 
+after_script:
+ - echo 'Job finished'
+
+# obtener valor de tag para vesionaminto
+version tag:
+ stage: previus
+ only:
+ - preprod
+ script:
+ - date +%y.%m.%d.%H.%M > tag.txt
+ - echo "Version:" 
+ - cat tag.txt
+ artifacts:
+   paths:
+   - $CI_PROJECT_DIR/tag.txt
+   expire_in: 1 day
+
+# obtener certificados de open shift
+certifications:
+  stage: previus
+  image: emberstack/openssl
+  only:
+   - preprod
+  script:
+   - mkdir $CI_PROJECT_DIR/cas
+   - echo | openssl s_client -connect $OPENSHIFT_REPOSITORY_SERVER_DEV 2>/dev/null | openssl x509 > $CI_PROJECT_DIR/cas/ca_os_dev.crt
+   - echo | openssl s_client -connect $OPENSHIFT_REPOSITORY_SERVER_PROD 2>/dev/null | openssl x509 > $CI_PROJECT_DIR/cas/ca_os_prod.crt
+  artifacts:
+    paths:
+    - $CI_PROJECT_DIR/cas
+    expire_in: 1 hour
+    
+# Construccion imagen test
+build image test:
+  stage: images
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  script:
+    - TAG=$(cat $CI_PROJECT_DIR/tag.txt)
+    - cd $DOCKER_DIR/
+    - mkdir -p /kaniko/.docker
+    - mv $CI_PROJECT_DIR/cas/ca_os_dev.crt /kaniko/ssl/certs/additional-ca-cert-bundle.crt
+    - echo "{\"auths\":{\"$OPENSHIFT_REPOSITORY_SERVER_DEV\":{\"username\":\"$OPENSHIFT_USER_DEV\",\"password\":\"$OPENSHIFT_TOKEN_DEV\"}}}" > /kaniko/.docker/config.json
+    - /kaniko/executor --context $CI_PROJECT_DIR/$DOCKER_DIR/ --dockerfile $CI_PROJECT_DIR/$DOCKER_DIR/Dockerfile --destination $OPENSHIFT_REPOSITORY_IMAGE_DEV:$TAG
+    - echo "Construida imagen de pruebas con TAG " $TAG
+  dependencies:
+    - certifications
+    - version tag
+  only:
+    - preprod
+  needs: ["version tag", "certifications"]
+
+#deploy test
+deploy test oc:
+  stage: deploy
+  image:
+    name: widerin/openshift-cli
+  script:
+    - TAG=$(cat $CI_PROJECT_DIR/tag.txt)
+    - oc login --token="$OPENSHIFT_TOKEN_DEV" --server=$OPENSHIFT_SERVER_DEV --insecure-skip-tls-verify=true
+    - sed -i "s/_._._._._/"$TAG"/g" deploy-dev.yml
+    - oc apply -f deploy-dev.yml
+    - echo "Desplegado en pruebas con TAG " $TAG
+  only:
+    - preprod
+  dependencies:
+    - version tag
+  needs: ["version tag", "build image test"]
+
+

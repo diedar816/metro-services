@@ -1,0 +1,16 @@
+{
+  "urls": [
+    {
+      "id": 1,
+      "url": "http://localhost:8081"
+    },
+    {
+      "id": 2,
+      "url": "http://localhost:8082"
+    },
+    {
+      "id": 3,
+      "url": "http://localhost:8083"
+    }
+  ]
+}

@@ -1,0 +1,707 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "description": "Api-Inventarios en linea",
+        "version": "1.0.0",
+        "title": "Inventarios en linea",
+        "termsOfService": "http://swagger.io/terms/"
+    },
+    "host": "localhost:3002",
+    "tags": [{
+            "name": "auth",
+            "description": "Inicio de sesión en ldap"
+        },
+        {
+            "name": "assetsCategories",
+            "description": "Categorias de los bienes"
+        },
+        {
+            "name": "ubications",
+            "description": "Ubicaciones"
+        },
+        {
+            "name": "sendMail",
+            "description": "enviar correos"
+        },
+        {
+            "name": "calls",
+            "description": "Calls dummy"
+        },
+        {
+            "name": "notifications",
+            "description": "notificaciones"
+        },
+        {
+            "name": "sectionals",
+            "description": "seccionales"
+        },
+        {
+            "name": "inventoryChecklists",
+            "description": "verificaciones"
+        }
+    ],
+    "schemes": [
+        "http"
+    ],
+    "paths": {
+        "/auth/login": {
+            "post": {
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Inicio de sesión en ldap",
+                "description": "",
+                "operationId": "loginldap",
+                "consumes": [
+                    "application/json",
+                    "application/xml"
+                ],
+                "produces": [
+                    "application/xml",
+                    "application/json"
+                ],
+                "parameters": [{
+                        "in": "header",
+                        "name": "Content-Length",
+                        "type": "number",
+                        "default": 1000
+                    },
+                    {
+                        "in": "body",
+                        "name": "body",
+                        "description": "necesita nombre de usuario y contraseña",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/UserLogin"
+                        }
+                    }
+                ],
+                "responses": {
+                    "405": {
+                        "description": "Invalid input"
+                    }
+                }
+            }
+        },
+        "/auth/profile": {
+            "get": {
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Verificar jwt",
+                "description": "",
+                "operationId": "Profile",
+                "security": [{
+                    "Bearer": []
+                }],
+                "responses": {
+                    "200": {
+                        "description": "Will send `Authenticated`"
+                    },
+                    "403": {
+                        "description": "You do not have necessary permissions for the resource"
+                    }
+                }
+            }
+        },
+        "/assetsCategories": {
+            "get": {
+                "tags": [
+                    "assetsCategories"
+                ],
+                "operationId": "getCtaegories",
+                "parameters": [{
+                    "in": "query",
+                    "name": "id",
+                    "type": "number",
+                    "required": true
+                }],
+                "security": [{
+                    "Bearer": []
+                }],
+                "responses": {
+                    "200": {
+                        "description": "Will send `Authenticated`"
+                    },
+                    "403": {
+                        "description": "You do not have necessary permissions for the resource"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "assetsCategories"
+                ],
+                "operationId": "postassetsCategories",
+                "consumes": [
+                    "application/json",
+                    "application/xml"
+                ],
+                "produces": [
+                    "application/xml",
+                    "application/json"
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "parameters": [{
+                    "in": "body",
+                    "name": "body",
+                    "required": true,
+                    "schema": {
+                        "$ref": "#/definitions/assetCategory"
+                    }
+                }],
+                "responses": {
+                    "405": {
+                        "description": "Invalid input"
+                    }
+                }
+            }
+        },
+        "/assetsCategories/{id}": {
+            "put": {
+                "tags": [
+                    "assetsCategories"
+                ],
+                "operationId": "putassetsCategories",
+                "parameters": [{
+                        "in": "path",
+                        "name": "id",
+                        "type": "number",
+                        "required": true
+                    },
+                    {
+                        "in": "body",
+                        "name": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/assetCategory"
+                        }
+                    }
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "consumes": [
+                    "application/json",
+                    "application/xml"
+                ],
+                "produces": [
+                    "application/xml",
+                    "application/json"
+                ],
+                "responses": {
+                    "405": {
+                        "description": "Invalid input"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "assetsCategories"
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "parameters": [{
+                    "in": "path",
+                    "name": "id",
+                    "type": "number",
+                    "required": true
+                }],
+                "responses": {
+                    "405": {
+                        "description": "Invalid input"
+                    }
+                }
+            }
+        },
+        "/sedes/{id}": {
+            "put": {
+                "tags": [
+                    "sedes"
+                ],
+                "operationId": "putUbications",
+                "security": [{
+                    "Bearer": []
+                }],
+                "consumes": [
+                    "application/json",
+                    "application/xml"
+                ],
+                "produces": [
+                    "application/xml",
+                    "application/json"
+                ],
+                "responses": {
+                    "405": {
+                        "description": "Invalid input"
+                    }
+                },
+                "parameters": [{
+                        "in": "path",
+                        "name": "id",
+                        "type": "number",
+                        "required": true
+                    },
+                    {
+                        "in": "body",
+                        "name": "body",
+                        "schema": {
+                            "$ref": "#/definitions/updateUbications"
+                        }
+                    }
+                ]
+            }
+        },
+        "/sendMail": {
+            "post": {
+                "tags": [
+                    "sendMail"
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "consumes": [
+                    "application/json",
+                    "application/xml"
+                ],
+                "produces": [
+                    "application/xml",
+                    "application/json"
+                ],
+                "responses": {
+                    "405": {
+                        "description": "Invalid input"
+                    }
+                },
+                "parameters": [{
+                        "in": "query",
+                        "name": "subject",
+                        "type": "string",
+                        "description": "Asunto",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "emailEnd",
+                        "type": "string",
+                        "required": true,
+                        "description": "Email de destino"
+                    },
+                    {
+                        "in": "body",
+                        "name": "body",
+                        "schema": {
+                            "$ref": "#/definitions/sendMail"
+                        }
+                    }
+                ]
+            }
+        },
+        "/calls": {
+            "get": {
+                "tags": [
+                    "calls"
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "parameters": [{
+                    "in": "query",
+                    "name": "id",
+                    "type": "number",
+                    "required": true
+                }],
+                "responses": {
+                    "405": {
+                        "description": "Ocurrio un error"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "calls"
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "consumes": [
+                    "application/json",
+                    "application/xml"
+                ],
+                "produces": [
+                    "application/xml",
+                    "application/json"
+                ],
+                "responses": {
+                    "405": {
+                        "description": "Invalid input"
+                    }
+                },
+                "parameters": [{
+                    "in": "body",
+                    "type": "object",
+                    "properties": {
+                        "call": {
+                            "type": "object"
+                        }
+                    }
+                }]
+            }
+        },
+        "/calls/{id}": {
+            "put": {
+                "tags": [
+                    "calls"
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "consumes": [
+                    "application/json",
+                    "application/xml"
+                ],
+                "produces": [
+                    "application/xml",
+                    "application/json"
+                ],
+                "responses": {
+                    "405": {
+                        "description": "Invalid input"
+                    }
+                },
+                "parameters": [{
+                        "in": "path",
+                        "name": "id",
+                        "type": "number",
+                        "required": true
+                    },
+                    {
+                        "in": "body",
+                        "type": "object",
+                        "properties": {
+                            "call": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "/notifications": {
+            "get": {
+                "tags": [
+                    "notifications"
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "parameters": [{
+                        "in": "query",
+                        "name": "user_susi_id",
+                        "type": "number",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "type": "number",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "405": {
+                        "description": "Ocurrio un error"
+                    }
+                }
+            }
+        },
+        "/notification/read": {
+            "put": {
+                "tags": [
+                    "notifications"
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "consumes": [
+                    "application/json",
+                    "application/xml"
+                ],
+                "produces": [
+                    "application/xml",
+                    "application/json"
+                ],
+                "responses": {
+                    "405": {
+                        "description": "Invalid input"
+                    }
+                },
+                "parameters": [{
+                        "in": "query",
+                        "name": "user_susi_id",
+                        "type": "number",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "notification",
+                        "type": "number",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        "/sectionals": {
+            "get": {
+                "tags": [
+                    "sectionals"
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "parameters": [{
+                    "in": "query",
+                    "name": "user_susi_id",
+                    "type": "number",
+                    "required": true
+                }],
+                "responses": {
+                    "405": {
+                        "description": "Ocurrio un error"
+                    }
+                }
+            }
+        },
+        "/inventoryChecklists": {
+            "get": {
+                "tags": [
+                    "inventoryChecklists"
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "parameters": [{
+                    "in": "query",
+                    "name": "id",
+                    "type": "number",
+                    "required": true
+                }],
+                "responses": {
+                    "405": {
+                        "description": "Ocurrio un error"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "inventoryChecklists"
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "consumes": [
+                    "application/json",
+                    "application/xml"
+                ],
+                "produces": [
+                    "application/xml",
+                    "application/json"
+                ],
+                "responses": {
+                    "405": {
+                        "description": "Invalid input"
+                    }
+                },
+                "parameters": [{
+                    "in": "body",
+                    "name": "body",
+                    "schema": {
+                        "$ref": "#/definitions/inventoryChecklist"
+                    }
+                }]
+            }
+        },
+        "/inventoryChecklists/{id}": {
+            "put": {
+                "tags": [
+                    "inventoryChecklists"
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "consumes": [
+                    "application/json",
+                    "application/xml"
+                ],
+                "produces": [
+                    "application/xml",
+                    "application/json"
+                ],
+                "responses": {
+                    "405": {
+                        "description": "Invalid input"
+                    }
+                },
+                "parameters": [{
+                        "in": "path",
+                        "name": "id",
+                        "type": "number",
+                        "required": true
+                    },
+                    {
+                        "in": "body",
+                        "type": "object",
+                        "schema": {
+                            "$ref": "#/definitions/inventoryChecklist"
+                        }
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "inventoryChecklists"
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "responses": {
+                    "405": {
+                        "description": "Invalid input"
+                    }
+                },
+                "parameters": [{
+                    "in": "path",
+                    "name": "id",
+                    "type": "number",
+                    "required": true
+                }]
+            }
+        },
+        "/inventoryChecklists/getHistory": {
+            "get": {
+                "tags": [
+                    "inventoryChecklists"
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "parameters": [{
+                        "in": "query",
+                        "name": "order",
+                        "type": "number",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "vigencia",
+                        "type": "number",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "user_susi_id",
+                        "type": "number",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "405": {
+                        "description": "Ocurrio un error"
+                    }
+                }
+            }
+        },
+        "/inventoryChecklists/withoutFillingOut": {
+            "get": {
+                "tags": [
+                    "inventoryChecklists"
+                ],
+                "security": [{
+                    "Bearer": []
+                }],
+                "parameters": [{
+                    "in": "query",
+                    "name": "identification",
+                    "type": "number",
+                    "required": true
+                }],
+                "responses": {
+                    "405": {
+                        "description": "Ocurrio un error"
+                    }
+                }
+            }
+        }
+    },
+    "securityDefinitions": {
+        "Bearer": {
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
+        }
+    },
+    "definitions": {
+        "UserLogin": {
+            "type": "object",
+            "properties": {
+                "username": {
+                    "type": "string"
+                },
+                "pasword": {
+                    "type": "string"
+                }
+            }
+        },
+        "updateUbications": {
+            "type": "object",
+            "properties": {
+                "idLocation": {
+                    "type": "number"
+                },
+                "complemento": {
+                    "type": "string"
+                }
+            }
+        },
+        "assetCategory": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "number"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "icon": {
+                    "type": "string"
+                }
+            }
+        },
+        "sendMail": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "type": "string"
+                }
+            }
+        },
+        "inventoryChecklist": {
+            "type": "object",
+            "properties": {
+                "user_susi_id": {
+                    "type": "number"
+                },
+                "year": {
+                    "type": "number"
+                }
+            }
+        }
+    },
+    "externalDocs": {
+        "description": "Find out more about Swagger",
+        "url": "http://swagger.io"
+    }
+}

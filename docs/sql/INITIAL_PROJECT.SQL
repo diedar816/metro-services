@@ -1,0 +1,147 @@
+CREATE TABLE METRO_CONFIGURATION 
+   ("CONF_ID" VARCHAR2(100 CHAR) NOT NULL ENABLE, 
+	"CONF_DATA" VARCHAR2(1000 CHAR) NOT NULL ENABLE, 
+	"CONF_SCHEMA" VARCHAR2(40 CHAR) NOT NULL ENABLE
+   );
+COMMENT ON TABLE METRO_CONFIGURATION IS
+    'Tabla que almacena la configuración del sistema (entorno de variables)';   
+COMMENT ON COLUMN METRO_CONFIGURATION.CONF_ID IS
+    'Variable de entorno a configurar';
+COMMENT ON COLUMN METRO_CONFIGURATION.CONF_DATA IS
+    'Valor asignado a la variable de entorno';
+COMMENT ON COLUMN METRO_CONFIGURATION.CONF_SCHEMA IS
+    'Ambiente de despliegue donde se usará la variable';
+ALTER TABLE METRO_CONFIGURATION ADD CONSTRAINT METRO_CONFIGURATION_PK PRIMARY KEY ( CONF_ID, CONF_SCHEMA );
+
+
+
+CREATE TABLE CLIENTS (
+    CLIENT_ID           NUMBER(10) NOT NULL,
+    EMAIL               VARCHAR2(100 CHAR) NOT NULL,
+    PASSWORD            VARCHAR2(200 CHAR) NOT NULL,
+    CREATION_DATE       DATE,
+    STATUS              CHAR(1)
+);
+
+COMMENT ON TABLE CLIENTS IS
+    'Tabla de clientes que hacen solicitud de API';
+
+COMMENT ON COLUMN CLIENTS.CLIENT_ID IS
+    'Id del cliente';
+
+COMMENT ON COLUMN CLIENTS.EMAIL IS
+    'Correo electrónico que se tomara como usuario';
+
+COMMENT ON COLUMN CLIENTS.PASSWORD IS
+    'Contraseña de acceso al autenticador';
+
+COMMENT ON COLUMN CLIENTS.CREATION_DATE IS
+    'Fecha de creación del cliente';
+
+COMMENT ON COLUMN CLIENTS.STATUS IS
+    'Estado del cliente: A - Activo, I - Inactivo';
+
+ALTER TABLE CLIENTS ADD CONSTRAINT CLIENTS_PK PRIMARY KEY ( CLIENT_ID );
+
+CREATE TABLE APPLICATIONS (
+    APPLICATION_ID      NUMBER(10) NOT NULL,
+    APPLICATION_NAME    VARCHAR2(300 CHAR) NOT NULL,
+    CLIENT_ID           NUMBER(10) NOT NULL,
+    SECRET_KEY          VARCHAR2(1000 CHAR),
+    CREATION_DATE       DATE
+);
+
+COMMENT ON TABLE APPLICATIONS IS
+    'Tabla de aplicaciones que consumen las API';
+
+COMMENT ON COLUMN APPLICATIONS.APLICATION_ID IS
+    'Id de la aplicación';
+
+COMMENT ON COLUMN APPLICATIONS.APLICATION_NAME IS
+    'URL de la aplicación que consume la API';
+
+COMMENT ON COLUMN APPLICATIONS.CLIENT_ID IS
+    'Id del cliente que puede usar la aplicación';
+
+COMMENT ON COLUMN APPLICATIONS.SECRET_KEY IS
+    'LLave secreta parte privada usada para generar token';
+
+COMMENT ON COLUMN CLIENTS.CREATION_DATE IS
+    'Fecha de creación de la aplicación en el autenticador';
+
+ALTER TABLE APPLICATIONS ADD CONSTRAINT APPLICATIONS_PK PRIMARY KEY ( APPLICATION_ID );
+ALTER TABLE APPLICATIONS
+    ADD CONSTRAINT APP_CLI_fk FOREIGN KEY ( CLIENT_ID )
+        REFERENCES CLIENTS ( CLIENT_ID );
+
+
+CREATE TABLE APIS (
+    REQUEST_ID          NUMBER(10) NOT NULL,
+    APPLICATION_ID      NUMBER(10) NOT NULL,
+    CLIENT_ID           NUMBER(10) NOT NULL,
+    TOKEN               VARCHAR2(1000 CHAR),
+    CREATION_DATE       NUMBER(12),
+    EXPIRED_DATE        NUMBER(12)
+);
+
+COMMENT ON TABLE APIS IS
+    'Tabla de tokens generados ';
+
+COMMENT ON COLUMN APIS.REQUEST_ID IS
+    'Id de la solicitud';
+
+COMMENT ON COLUMN APIS.APPLICATION_ID IS
+    'Id de la aplicación que consume la API';
+
+COMMENT ON COLUMN APIS.CLIENT_ID IS
+    'Id del cliente que consume la API';
+
+COMMENT ON COLUMN APIS.TOKEN IS
+    'Token que autoriza el uso de la API';
+
+COMMENT ON COLUMN APIS.CREATION_DATE IS
+    'Fecha de creación de la solicitud';
+
+COMMENT ON COLUMN APIS.EXPIRED_DATE IS
+    'Fecha de expiración de la solicitud';
+
+ALTER TABLE APIS ADD CONSTRAINT APIS_PK PRIMARY KEY ( REQUEST_ID );
+ALTER TABLE APIS
+    ADD CONSTRAINT API_CLI_fk FOREIGN KEY ( CLIENT_ID )
+        REFERENCES CLIENTS ( CLIENT_ID );
+ALTER TABLE APIS
+    ADD CONSTRAINT API_APP_fk FOREIGN KEY ( APPLICATION_ID )
+        REFERENCES APPLICATIONS ( APPLICATION_ID );
+
+CREATE SEQUENCE clients_client_id_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER clients_client_id_trg BEFORE
+    INSERT ON CLIENTS
+    FOR EACH ROW
+    WHEN ( new.CLIENT_ID IS NULL )
+BEGIN
+    :new.CLIENT_ID := clients_client_id_seq.nextval;
+END;
+/        
+
+CREATE SEQUENCE applications_application_id_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER applications_application_id_trg BEFORE
+    INSERT ON APPLICATIONS
+    FOR EACH ROW
+    WHEN ( new.APPLICATION_ID IS NULL )
+BEGIN
+    :new.APPLICATION_ID := applications_application_id_seq.nextval;
+END;
+/ 
+
+CREATE SEQUENCE apis_request_id_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER apis_request_id_trg BEFORE
+    INSERT ON APIS
+    FOR EACH ROW
+    WHEN ( new.REQUEST_ID IS NULL )
+BEGIN
+    :new.REQUEST_ID := apis_request_id_seq.nextval;
+END;
+/
