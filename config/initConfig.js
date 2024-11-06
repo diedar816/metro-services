@@ -18,15 +18,19 @@ function readDB (schema) {
 
 function initData () {
 
-    if (process.env.PROPERTIES_LOCATION) {
-    var properties = PropertiesReader(process.env.PROPERTIES_LOCATION)
-    var data = properties.getAllProperties()
-    for (var field in data) {
-      process.env[field] = data[field]
+  //   if (process.env.PROPERTIES_LOCATION) {
+  //   var properties = PropertiesReader(process.env.PROPERTIES_LOCATION)
+  //   var data = properties.getAllProperties()
+  //   for (var field in data) {
+  //     process.env[field] = data[field]
+  //   }
+  // }
+    if (process.env.ORACLE_METRO) {
+      console.log('inicia configuración');
     }
-  } else {
-    console.log('no existe la variable de entorno de propiedades PROPERTIES_LOCATION')
-  }
+    else {
+      console.log('no existe la variable de entorno de propiedades PROPERTIES_LOCATION');
+    }
 }
 
 async function processDB () {

@@ -49,7 +49,7 @@ const exec = (sql, binds, dml, callback, callbackErr) => {
 
 module.exports = {
   getConfiguration(schema, callback, callbackErr) {
-    console.log("LEYENDO METRO_CONFIGURATION");
+    console.log("LEYENDO METRO_CONFIGURATION", schema);
     var sql = 'SELECT * FROM METRO_CONFIGURATION WHERE CONF_SCHEMA = :schema'
     var objFilter = []
     objFilter.push(schema)
