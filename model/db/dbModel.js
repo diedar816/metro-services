@@ -54,6 +54,7 @@ module.exports = {
     var objFilter = []
     objFilter.push(schema)
     exec(sql, objFilter, false, callback, callbackErr)
-  }, exec
+  }, 
+  exec
 }
 

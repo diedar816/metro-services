@@ -1,5 +1,7 @@
 const oracledb = require('oracledb');
 const oracledb1 = require('oracledb')
+const AdministratorDB = require('./model/db/administratorDB');
+const administratorDB = new AdministratorDB();
 const axios = require('axios');
 const https = require('https')
 const jwt = require('jsonwebtoken');
@@ -59,20 +61,20 @@ const authenticateToken = async (req, res, next) => {
   });
 };
 
-async function getWhitelist() {
-  try {
-      const response  = await axios.get(`${process.env.URL_BACKEND_METRO}/administrator/origins`);
-      // Supongamos que la respuesta es un array de URLs
-      return response.data; // Ajusta esto según la estructura de tu respuesta
-  } catch (error) {
-      console.error('Error al obtener la whitelist:', error);
-      return []; // Retorna un array vacío en caso de error
-  }
-}
+// async function getWhitelist() {
+//   try {
+//       const response  = await axios.get(`${process.env.URL_BACKEND_METRO}/administrator/origins`);
+//       return response.data;
+//   } catch (error) {
+//       console.error('Error al obtener la whitelist:', error);
+//       return []; 
+//   }
+// }
 
 async function initApp() {
   await config.processDB();
-
+  const whitelist = await administratorDB.getOrigins();
+  console.log('Whitelist cargada:', whitelist);
   // Rutas
   const baseRouter = require('./routes/base');
   const administratorRouter = require('./routes/administrator');
@@ -89,7 +91,8 @@ async function initApp() {
 
 
   // Configuración del CORS
-  const whitelist = await getWhitelist();
+  // const whitelist = await config.getWhitelist();
+  
   app.use(cors({
     origin: function (origin, callback) {
       if (origin != undefined) {
