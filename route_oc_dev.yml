@@ -13,5 +13,5 @@ spec:
     name: metro-nest
     weight: 100
   port:
-    targetPort: 3002
+    targetPort: 3007
   wildcardPolicy: None
