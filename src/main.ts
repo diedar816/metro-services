@@ -1,9 +1,9 @@
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
-import { ValidationPipe } from '@nestjs/common';
+import { NestFactory } from "@nestjs/core";
+import { AppModule } from "./app.module";
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
+import { ValidationPipe } from "@nestjs/common";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -25,30 +25,41 @@ async function bootstrap() {
       max: 100, // Límite de solicitudes
       standardHeaders: true, // Devuelve información en los headers de respuesta
       legacyHeaders: false, // Desactiva los headers de X-RateLimit
-      message: 'Demasiadas solicitudes desde esta IP, intente nuevamente más tarde.',
-    }),
+      message:
+        "Demasiadas solicitudes desde esta IP, intente nuevamente más tarde.",
+    })
   );
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }));
+  app.useGlobalPipes(
+    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true })
+  );
 
   const config = new DocumentBuilder()
-  .setTitle('API de Usuarios')
-  .setDescription('Documentación de la API de Usuarios para Satélite, Viáticos y Kactus.')
-  .setVersion('1.0')
-  .addApiKey(
-    { type: 'apiKey', name: 'x-api-key', in: 'header' },
-    'API-KEY', // Definir el esquema de seguridad
-  )
-  .addTag('Usuarios', 'Endpoints generales de usuarios')
-  .addTag('SATÉLITE - Usuarios', 'Endpoints específicos para el sistema Satélite')
-  .addTag('VIÁTICOS - Usuarios', 'Endpoints específicos para el sistema Viáticos')
-  .build();
+    .setTitle("API de Usuarios")
+    .setDescription(
+      "Documentación de la API de Usuarios para Satélite, Viáticos y Kactus."
+    )
+    .setVersion("1.0")
+    .addApiKey(
+      { type: "apiKey", name: "x-api-key", in: "header" },
+      "API-KEY" // Definir el esquema de seguridad
+    )
+    .addTag("Usuarios", "Endpoints generales de usuarios")
+    .addTag(
+      "SATÉLITE - Usuarios",
+      "Endpoints específicos para el sistema Satélite"
+    )
+    .addTag(
+      "VIÁTICOS - Usuarios",
+      "Endpoints específicos para el sistema Viáticos"
+    )
+    .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document);
+  SwaggerModule.setup("api/docs", app, document);
 
   const PORT = process.env.PORT || 3000;
   await app.listen(PORT);
-  console.log(`🚀 Servidor corriendo en: http://metro-nest.apps.dev.ocp.fiscalia.col/:${PORT}/api/docs`);
+  console.log(`🚀 Servidor corriendo en: PUERTO:${PORT}/api/docs`);
 }
 
 bootstrap();

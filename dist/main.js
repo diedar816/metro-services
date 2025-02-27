@@ -14,23 +14,23 @@ async function bootstrap() {
         max: 100,
         standardHeaders: true,
         legacyHeaders: false,
-        message: 'Demasiadas solicitudes desde esta IP, intente nuevamente más tarde.',
+        message: "Demasiadas solicitudes desde esta IP, intente nuevamente más tarde.",
     }));
     app.useGlobalPipes(new common_1.ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }));
     const config = new swagger_1.DocumentBuilder()
-        .setTitle('API de Usuarios')
-        .setDescription('Documentación de la API de Usuarios para Satélite, Viáticos y Kactus.')
-        .setVersion('1.0')
-        .addApiKey({ type: 'apiKey', name: 'x-api-key', in: 'header' }, 'API-KEY')
-        .addTag('Usuarios', 'Endpoints generales de usuarios')
-        .addTag('SATÉLITE - Usuarios', 'Endpoints específicos para el sistema Satélite')
-        .addTag('VIÁTICOS - Usuarios', 'Endpoints específicos para el sistema Viáticos')
+        .setTitle("API de Usuarios")
+        .setDescription("Documentación de la API de Usuarios para Satélite, Viáticos y Kactus.")
+        .setVersion("1.0")
+        .addApiKey({ type: "apiKey", name: "x-api-key", in: "header" }, "API-KEY")
+        .addTag("Usuarios", "Endpoints generales de usuarios")
+        .addTag("SATÉLITE - Usuarios", "Endpoints específicos para el sistema Satélite")
+        .addTag("VIÁTICOS - Usuarios", "Endpoints específicos para el sistema Viáticos")
         .build();
     const document = swagger_1.SwaggerModule.createDocument(app, config);
-    swagger_1.SwaggerModule.setup('api/docs', app, document);
+    swagger_1.SwaggerModule.setup("api/docs", app, document);
     const PORT = process.env.PORT || 3000;
     await app.listen(PORT);
-    console.log(`🚀 Servidor corriendo en: http://localhost:${PORT}/api/docs`);
+    console.log(`🚀 Servidor corriendo en: PUERTO:${PORT}/api/docs`);
 }
 bootstrap();
 //# sourceMappingURL=main.js.map
