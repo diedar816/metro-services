@@ -12,8 +12,8 @@ COPY package*.json ./
 #COPY ./libs/phantomjs-2.1.1-linux-x86_64.tar.bz2 ./
 ENV LD_LIBRARY_PATH=/home/backend/app/instantclient
 ENV TZ='America/Bogota'
-ENV PORT=8086
-EXPOSE 8086/tcp
+ENV PORT=3007
+EXPOSE 3007/tcp
 RUN echo "nameserver 10.1.7.215" > /etc/resolv.conf
 RUN apt-get update && apt-get install -y apt-transport-https
 RUN        apt-get update && apt-get install -y libaio1 wget unzip \
