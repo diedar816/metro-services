@@ -48,7 +48,7 @@ async function bootstrap() {
 
   const PORT = process.env.PORT || 3000;
   await app.listen(PORT);
-  console.log(`🚀 Servidor corriendo en: http://localhost:${PORT}/api/docs`);
+  console.log(`🚀 Servidor corriendo en: http://metro.apps.dev.ocp.fiscalia.col/:${PORT}/api/docs`);
 }
 
 bootstrap();
