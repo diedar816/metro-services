@@ -7,7 +7,7 @@ variables:
    DOCKER_DIR: "."
    OPENSHIFT_REPOSITORY_IMAGE_DEV: "$OPENSHIFT_REPOSITORY_SERVER_DEV/metro/metro-nest"
    OPENSHIFT_REPOSITORY_IMAGE_PROD: "$OPENSHIFT_REPOSITORY_SERVER_PROD/metro/metro-nest"
-   NAME_IMAGE: metro-nest
+   NAME_IMAGE: MetroNest
 
 before_script:
  - echo 'Start Jon to CI/CD metro'

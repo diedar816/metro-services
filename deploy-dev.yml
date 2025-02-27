@@ -50,7 +50,7 @@ spec:
 
       labels:
 
-        app: MetroNest
+        app: metro-nest
 
     spec:
 
