@@ -1,0 +1,17 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: MetroNest
+  namespace: metro
+  labels:
+    app: metro
+spec:
+  host: MetroNest.apps.dev.ocp.fiscalia.col
+  path: /
+  to:
+    kind: Service
+    name: MetroNest
+    weight: 100
+  port:
+    targetPort: 3002
+  wildcardPolicy: None

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: MetroNest
+  namespace: MetroNest
+  labels:
+    app: MetroNest
+spec:
+  selector:
+    app: MetroNest
+  ports:
+  - protocol: TCP
+    name: http
+    port: 3007
+    targetPort: 3007
