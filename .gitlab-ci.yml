@@ -34,7 +34,7 @@ certifications:
   stage: previus
   image: emberstack/openssl
   only:
-   - preprod
+   - MetroNest
   script:
    - mkdir $CI_PROJECT_DIR/cas
    - echo | openssl s_client -connect $OPENSHIFT_REPOSITORY_SERVER_DEV 2>/dev/null | openssl x509 > $CI_PROJECT_DIR/cas/ca_os_dev.crt
