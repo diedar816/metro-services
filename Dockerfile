@@ -12,7 +12,7 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Runtime Stage
-FROM alpine:latest
+FROM alpine:3.19 # or 3.20 or 3.22
 
 # Install Oracle Instant Client (simplified - adjust as needed)
 RUN apk update && apk add --no-cache libaio1 unzip wget
