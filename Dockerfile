@@ -1,41 +1,32 @@
-# Stage 1: Build Stage
-FROM node:18-alpine AS builder
+FROM buildpack-deps:bullseye
 
-WORKDIR /app
+RUN apt-get update && \
+    apt-get install -y curl gnupg2 && \
+    curl -sL https://deb.nodesource.com/setup_18.x | bash -
+RUN apt-get install -y nodejs
 
+WORKDIR /home/backend
+# COPY ./  ./
 COPY package*.json ./
-
-RUN npm install
-
-COPY . .
-
-RUN npm run build
-
-# Stage 2: Runtime Stage
-FROM alpine:3.19 # or 3.20 or 3.22
-
-# Install Oracle Instant Client (simplified - adjust as needed)
-RUN apk update && apk add --no-cache libaio1 unzip wget
-
-WORKDIR /instantclient
-RUN wget https://download.oracle.com/otn_software/linux/instantclient/instantclient-basiclite-linuxx64.zip \
-    && unzip instantclient-basiclite-linuxx64.zip \
-    && rm instantclient-basiclite-linuxx64.zip \
-    && rm -f *jdbc* *occi* *mysql* *README *jar uidrvci genezi adrci \
-    && echo /instantclient/instantclient* > /etc/ld.so.conf.d/oracle-instantclient.conf \
-    && ldconfig
-
-# Set environment variables
-ENV LD_LIBRARY_PATH=/instantclient/instantclient*
+#COPY --chown=1001:0  ./libs/phantomjs-2.1.1-linux-x86_64.tar.bz2 ./
+#COPY ./libs/phantomjs-2.1.1-linux-x86_64.tar.bz2 ./
+ENV LD_LIBRARY_PATH=/home/backend/app/instantclient
 ENV TZ='America/Bogota'
 ENV PORT=8086
+EXPOSE 8086/tcp
+RUN echo "nameserver 10.1.7.215" > /etc/resolv.conf
+RUN apt-get update && apt-get install -y apt-transport-https
+RUN        apt-get update && apt-get install -y libaio1 wget unzip \
+            && wget https://download.oracle.com/otn_software/linux/instantclient/instantclient-basiclite-linuxx64.zip \
+            && unzip instantclient-basiclite-linuxx64.zip \
+            && rm -f instantclient-basiclite-linuxx64.zip \
+            && cd /home/backend/instantclient* \
+            && rm -f *jdbc* *occi* *mysql* *README *jar uidrvci genezi adrci \
+            && echo /home/backend/instantclient* > /etc/ld.so.conf.d/oracle-instantclient.conf \
+            && ldconfig
+#RUN tar xvjf phantomjs-2.1.1-linux-x86_64.tar.bz2 -C /usr/local/share/ && ln -s /usr/local/share/phantomjs-2.1.1-linux-x86_64/bin/phantomjs /usr/local/bin/
+RUN npm install --force
+COPY . .
+RUN npm run build
+CMD /bin/bash -c "node dist/main"
 
-EXPOSE 8086
-
-WORKDIR /app
-
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package*.json ./
-
-CMD ["node", "dist/main"]
