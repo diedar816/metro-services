@@ -1,23 +1,41 @@
-# Use a lightweight Node.js base image
-FROM node:20-alpine
+# Stage 1: Build Stage
+FROM node:18-alpine AS builder
 
-# Set the working directory in the container
 WORKDIR /app
 
-# Copy package.json and package-lock.json (or yarn.lock)
 COPY package*.json ./
 
-# Install dependencies
 RUN npm install
 
-# Copy the rest of the application code
 COPY . .
 
-# Build the application
 RUN npm run build
 
-# Expose the port your application listens on (adjust if necessary)
-EXPOSE 3000
+# Stage 2: Runtime Stage
+FROM alpine:latest
 
-# Set the command to run the application (production mode)
-CMD ["npm", "run", "start"]
+# Install Oracle Instant Client (simplified - adjust as needed)
+RUN apk update && apk add --no-cache libaio1 unzip wget
+
+WORKDIR /instantclient
+RUN wget https://download.oracle.com/otn_software/linux/instantclient/instantclient-basiclite-linuxx64.zip \
+    && unzip instantclient-basiclite-linuxx64.zip \
+    && rm instantclient-basiclite-linuxx64.zip \
+    && rm -f *jdbc* *occi* *mysql* *README *jar uidrvci genezi adrci \
+    && echo /instantclient/instantclient* > /etc/ld.so.conf.d/oracle-instantclient.conf \
+    && ldconfig
+
+# Set environment variables
+ENV LD_LIBRARY_PATH=/instantclient/instantclient*
+ENV TZ='America/Bogota'
+ENV PORT=8086
+
+EXPOSE 8086
+
+WORKDIR /app
+
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package*.json ./
+
+CMD ["node", "dist/main"]
