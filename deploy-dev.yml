@@ -14,9 +14,9 @@ metadata:
 
   labels:
 
-    app: MetroNest
+    app: metro-nest
 
-  name: MetroNest
+  name: metro-nest
 
 spec:
 
@@ -30,7 +30,7 @@ spec:
 
     matchLabels:
 
-      app: MetroNest
+      app: metro-nest
 
   strategy:
 
@@ -58,11 +58,11 @@ spec:
 
       - env:
 
-        image: image-registry.openshift-image-registry.svc:5000/metro/MetroNest:_._._._._
+        image: image-registry.openshift-image-registry.svc:5000/metro/metro-nest:_._._._._
 
         imagePullPolicy: IfNotPresent
 
-        name: MetroNest
+        name: metro-nest
 
         resources: {}
 

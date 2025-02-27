@@ -1,13 +1,13 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: MetroNest
-  namespace: MetroNest
+  name: metro-nest
+  namespace: metro
   labels:
-    app: MetroNest
+    app: metro-nest
 spec:
   selector:
-    app: MetroNest
+    app: metro-nest
   ports:
   - protocol: TCP
     name: http
