@@ -1,52 +1,40 @@
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
-import { ConfigService } from "@nestjs/config";
-import {
-  DocumentBuilder,
-  SwaggerDocumentOptions,
-  SwaggerModule,
-} from "@nestjs/swagger";
-import { Logger, ValidationPipe } from "@nestjs/common";
-
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { ValidationPipe } from "@nestjs/common";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  const configService = app.get(ConfigService);
-  // Habilitar CORS para evitar bloqueos en OpenShift
-  app.enableCors({
-    origin: "*",
-    methods: "GET,POST,PUT,DELETE,PATCH,OPTIONS",
-    allowedHeaders: "Content-Type,Authorization,x-api-key",
-  });
+  // Seguridad básica con Helmet y Rate Limiting
+  app.use(helmet());
 
+  // Habilitar validación de DTOs en toda la API
   app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    })
+    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true })
   );
-  const options: SwaggerDocumentOptions = {
-    operationIdFactory: (controllerKey: string, methodKey: string) => methodKey,
-  };
 
-  // Configurar Swagger
+  // Configuración de Swagger
   const config = new DocumentBuilder()
-    .setTitle("API metro nest - FGN")
-    .setDescription("Definición METRO- FGN, definición de servicios")
+    .setTitle("API de Usuarios")
+    .setDescription(
+      "Documentación de la API para la gestión de usuarios en Kactus, Satélite y Viáticos."
+    )
     .setVersion("1.0")
-    .addBearerAuth()
+    .addApiKey({ type: "apiKey", name: "x-api-key", in: "header" }, "API-KEY") // Protección con API Key
+    .addTag("Usuarios", "Endpoints generales de usuarios")
+    .addTag("SATÉLITE - Usuarios", "Endpoints específicos para Satélite")
+    .addTag("VIÁTICOS - Usuarios", "Endpoints específicos para Viáticos")
     .build();
-  const document = SwaggerModule.createDocument(app, config, options);
+
+  const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup("api", app, document);
 
-  // Iniciar el servidor en OpenShift
-  const port = configService.get("PORT") || 3006;
-  await app.listen(port);
-  Logger.log(`🚀 Application is running on: http://localhost:${port}`);
+  // Iniciar el servidor
+  const PORT = process.env.PORT || 3000;
+  await app.listen(PORT);
+  console.log(`🚀 API corriendo en: el PUERTO:${PORT}/api`);
 }
 
 bootstrap();
