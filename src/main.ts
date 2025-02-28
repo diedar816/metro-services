@@ -28,21 +28,18 @@ async function bootstrap() {
   );
 
   // Configuración de Swagger
-  const config = new DocumentBuilder()
-    .setTitle("API de Usuarios")
-    .setDescription(
-      "Documentación de la API para la gestión de usuarios en Kactus, Satélite y Viáticos."
-    )
-    .setVersion("1.0")
-    .addApiKey({ type: "apiKey", name: "x-api-key", in: "header" }, "API-KEY") // Protección con API Key
-    .addTag("Usuarios", "Endpoints generales de usuarios")
-    .addTag("SATÉLITE - Usuarios", "Endpoints específicos para Satélite")
-    .addTag("VIÁTICOS - Usuarios", "Endpoints específicos para Viáticos")
-    .build();
+  const options: SwaggerDocumentOptions = {
+    operationIdFactory: (controllerKey: string, methodKey: string) => methodKey,
+  };
+
 
 const config = new DocumentBuilder()
   .setTitle("API SATELITE - FGN")
   .setDescription("Definición SATELITE- FGN, definición de servicios")
+  .addApiKey({ type: "apiKey", name: "x-api-key", in: "header" }, "API-KEY") // Protección con API Key
+  .addTag("Usuarios", "Endpoints generales de usuarios")
+  .addTag("SATÉLITE - Usuarios", "Endpoints específicos para Satélite")
+  .addTag("VIÁTICOS - Usuarios", "Endpoints específicos para Viáticos")
   .setVersion("1.0")
   .addBearerAuth()
   .build();
