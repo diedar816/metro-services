@@ -42,15 +42,15 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
 
   // Ruta correcta para Swagger
-  SwaggerModule.setup("api/docs", app, document, {
+  SwaggerModule.setup("api", app, document, {
     swaggerOptions: {
       persistAuthorization: true, // Mantiene la API Key en Swagger
     },
   });
 
   // Exponer la documentación en JSON y YAML
-  app.getHttpAdapter().get('/api-docs-json', (req, res) => res.json(document));
-  app.getHttpAdapter().get('/api-docs.yaml', (req, res) => res.type('text/yaml').send(document));
+  app.getHttpAdapter().get('/api-json', (req, res) => res.json(document));
+  app.getHttpAdapter().get('/api-.yaml', (req, res) => res.type('text/yaml').send(document));
 
   // Iniciar el servidor
   const PORT = process.env.PORT || 3000;
