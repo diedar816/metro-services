@@ -46,9 +46,9 @@ const config = new DocumentBuilder()
 const document = SwaggerModule.createDocument(app, config, options);
 SwaggerModule.setup("api", app, document);
 
-const port = configService.get('PORT') || 3006;
-await app.listen(port);
-logger.log(`Application is running on PORT:${port}`);
+const PORT = process.env.PORT || 3000;
+await app.listen(PORT);
+logger.log(`Application is running on PORT:${PORT}`);
 }
 
 
