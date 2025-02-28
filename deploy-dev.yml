@@ -55,14 +55,15 @@ spec:
     spec:
 
       containers:
-
-      - env:
-
-        image: image-registry.openshift-image-registry.svc:5000/metro/metro-nest:_._._._._
-
+      - image: image-registry.openshift-image-registry.svc:5000/metro/metro-nest:_._._._._
         imagePullPolicy: IfNotPresent
-
         name: metro-nest
+        resources: {}
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        envFrom:
+        - secretRef:
+            name: metro-nest-secrets
 
         resources: {}
 
