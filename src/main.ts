@@ -7,8 +7,19 @@ import helmet from "helmet";
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Seguridad básica con Helmet y Rate Limiting
-  app.use(helmet());
+  // Seguridad con Helmet (excluir CSP para Swagger)
+  app.use(
+    helmet({
+      contentSecurityPolicy: false, // Swagger falla con CSP activado
+    })
+  );
+
+  // Habilitar CORS para permitir acceso externo a Swagger
+  app.enableCors({
+    origin: "*",
+    allowedHeaders: ["Content-Type", "Authorization", "x-api-key"],
+    methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
+  });
 
   // Habilitar validación de DTOs en toda la API
   app.useGlobalPipes(
@@ -29,12 +40,22 @@ async function bootstrap() {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup("api", app, document);
+
+  // Ruta correcta para Swagger
+  SwaggerModule.setup("api/docs", app, document, {
+    swaggerOptions: {
+      persistAuthorization: true, // Mantiene la API Key en Swagger
+    },
+  });
+
+  // Exponer la documentación en JSON y YAML
+  app.getHttpAdapter().get('/api-docs-json', (req, res) => res.json(document));
+  app.getHttpAdapter().get('/api-docs.yaml', (req, res) => res.type('text/yaml').send(document));
 
   // Iniciar el servidor
   const PORT = process.env.PORT || 3000;
   await app.listen(PORT);
-  console.log(`🚀 API corriendo en: el PUERTO:${PORT}/api`);
+  console.log(`🚀 API corriendo en: http://localhost:${PORT}/api/docs`);
 }
 
 bootstrap();
