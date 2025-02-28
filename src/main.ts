@@ -8,12 +8,11 @@ import { ValidationPipe } from "@nestjs/common";
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Configuración de CORS para restringir el acceso solo a los sistemas autorizados
-  // app.enableCors({
-  //   origin: ['https://satelite.com', 'https://viaticos.com', 'https://kactus.com'],
-  //   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-  //   credentials: true,
-  // });
+  app.enableCors({
+    origin: '*',
+    methods: 'GET,POST,PUT,DELETE,PATCH,OPTIONS',
+    allowedHeaders: 'Content-Type,Authorization,x-api-key',
+  });
 
   // Protección contra ataques comunes con Helmet
   app.use(helmet());
@@ -57,9 +56,9 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup("api/docs", app, document);
 
-  const PORT = process.env.PORT || 3000;
-  await app.listen(PORT);
-  console.log(`🚀 Servidor corriendo en: PUERTO:${PORT}/api/docs`);
+  const PORT = process.env.PORT || 8080;
+  await app.listen(PORT, '0.0.0.0');
+  console.log(`🚀 API corriendo en: http://<OPENSHIFT_ROUTE>/swagger`);
 }
 
 bootstrap();
