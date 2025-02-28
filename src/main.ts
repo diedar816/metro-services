@@ -1,6 +1,6 @@
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
-import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { DocumentBuilder, SwaggerDocumentOptions, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe } from "@nestjs/common";
 import helmet from "helmet";
 
@@ -39,23 +39,19 @@ async function bootstrap() {
     .addTag("VIÁTICOS - Usuarios", "Endpoints específicos para Viáticos")
     .build();
 
-  const document = SwaggerModule.createDocument(app, config);
+const config = new DocumentBuilder()
+  .setTitle("API SATELITE - FGN")
+  .setDescription("Definición SATELITE- FGN, definición de servicios")
+  .setVersion("1.0")
+  .addBearerAuth()
+  .build();
+const document = SwaggerModule.createDocument(app, config, options);
+SwaggerModule.setup("api", app, document);
 
-  // Ruta correcta para Swagger
-  SwaggerModule.setup("api", app, document, {
-    swaggerOptions: {
-      persistAuthorization: true, // Mantiene la API Key en Swagger
-    },
-  });
-
-  // Exponer la documentación en JSON y YAML
-  app.getHttpAdapter().get('/api-json', (req, res) => res.json(document));
-  app.getHttpAdapter().get('/api-.yaml', (req, res) => res.type('text/yaml').send(document));
-
-  // Iniciar el servidor
-  const PORT = process.env.PORT || 3000;
-  await app.listen(PORT);
-  console.log(`🚀 API corriendo en: http://localhost:${PORT}/api/docs`);
+const port = configService.get('PORT') || 3006;
+await app.listen(port);
+logger.log(`Application is running on PORT:${port}`);
 }
+
 
 bootstrap();
