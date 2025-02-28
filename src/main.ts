@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
 import helmet from 'helmet';
@@ -26,7 +27,6 @@ async function bootstrap() {
     }),
   );
 
-  app.useGlobalFilters(new HttpExceptionFilter());
 
   // Configurar Swagger
   const config = new DocumentBuilder()
@@ -39,11 +39,10 @@ const document = SwaggerModule.createDocument(app, config, options);
 SwaggerModule.setup("api", app, document);
 
   // Iniciar el servidor en OpenShift
-  const PORT = process.env.PORT || 8080;
+  const port = configService.get('PORT') || 3006;
   await app.listen(port);
   logger.log(`🚀 Application is running on: http://localhost:${port}`);
 
-  console.log(`🚀 API corriendo en: http://<OPENSHIFT_ROUTE>/swagger`);
 }
 
 bootstrap();
