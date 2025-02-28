@@ -40,10 +40,11 @@ spec:
       - name: metro-nest-secrets
         secret:
           secretName: metro-nest-secrets
+          optional: false
       dnsPolicy: ClusterFirst
       restartPolicy: Always
       schedulerName: default-scheduler
       securityContext: {}
       terminationGracePeriodSeconds: 30
-      
+
 status: {}
