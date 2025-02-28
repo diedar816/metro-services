@@ -34,12 +34,8 @@ async function bootstrap() {
 
 
 const config = new DocumentBuilder()
-  .setTitle("API SATELITE - FGN")
-  .setDescription("Definición SATELITE- FGN, definición de servicios")
-  .addApiKey({ type: "apiKey", name: "x-api-key", in: "header" }, "API-KEY") // Protección con API Key
-  .addTag("Usuarios", "Endpoints generales de usuarios")
-  .addTag("SATÉLITE - Usuarios", "Endpoints específicos para Satélite")
-  .addTag("VIÁTICOS - Usuarios", "Endpoints específicos para Viáticos")
+  .setTitle("API METRO - FGN")
+  .setDescription("Definición METRO- FGN, definición de servicios")
   .setVersion("1.0")
   .addBearerAuth()
   .build();
