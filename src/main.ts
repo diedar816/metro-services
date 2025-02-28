@@ -26,7 +26,9 @@ async function bootstrap() {
       transform: true,
     }),
   );
-
+  const options: SwaggerDocumentOptions = {
+    operationIdFactory: (controllerKey: string, methodKey: string) => methodKey,
+  };
 
   // Configurar Swagger
   const config = new DocumentBuilder()
