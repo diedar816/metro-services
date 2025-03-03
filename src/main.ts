@@ -8,15 +8,8 @@ import { ValidationPipe } from "@nestjs/common";
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Configuración de CORS para restringir el acceso solo a los sistemas autorizados
-  // app.enableCors({
-  //   origin: ['https://satelite.com', 'https://viaticos.com', 'https://kactus.com'],
-  //   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-  //   credentials: true,
-  // });
-
-  // Protección contra ataques comunes con Helmet
-  app.use(helmet());
+  // Protección contra ataques comunes con Helmet (Swagger necesita ajustes en CSP)
+  app.use(helmet({ contentSecurityPolicy: false }));
 
   // Rate Limiting: Máximo 100 peticiones cada 15 minutos por IP
   app.use(
@@ -29,33 +22,32 @@ async function bootstrap() {
         "Demasiadas solicitudes desde esta IP, intente nuevamente más tarde.",
     }),
   );
+
+  // Validaciones globales
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }),
   );
 
-  const config = new DocumentBuilder()
-    .setTitle("API de Usuarios")
-    .setDescription(
-      "Documentación de la API de Usuarios para Satélite, Viáticos y Kactus.",
-    )
-    .setVersion("1.0")
-    .addApiKey(
-      { type: "apiKey", name: "x-api-key", in: "header" },
-      "API-KEY", // Definir el esquema de seguridad
-    )
-    .addTag("Usuarios", "Endpoints generales de usuarios")
-    .addTag(
-      "SATÉLITE - Usuarios",
-      "Endpoints específicos para el sistema Satélite",
-    )
-    .addTag(
-      "VIÁTICOS - Usuarios",
-      "Endpoints específicos para el sistema Viáticos",
-    )
-    .build();
+  try {
+    // Configuración de Swagger
+    const config = new DocumentBuilder()
+      .setTitle("API de Usuarios")
+      .setDescription(
+        "Documentación de la API de Usuarios para Satélite, Viáticos y Kactus.",
+      )
+      .setVersion("1.0")
+      .addApiKey({ type: "apiKey", name: "x-api-key", in: "header" }, "API-KEY")
+      .addTag("Usuarios", "Endpoints generales de usuarios")
+      .addTag("SATÉLITE - Usuarios", "Endpoints específicos para Satélite")
+      .addTag("VIÁTICOS - Usuarios", "Endpoints específicos para Viáticos")
+      .build();
 
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup("api/docs", app, document);
+    const document = SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup("api/docs", app, document);
+    console.log("✅ Swagger configurado correctamente en /api/docs");
+  } catch (error) {
+    console.error("❌ Error al configurar Swagger:", error);
+  }
 
   const PORT = process.env.PORT || 3000;
   await app.listen(PORT);
