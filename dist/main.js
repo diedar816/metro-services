@@ -30,7 +30,7 @@ async function bootstrap() {
     swagger_1.SwaggerModule.setup("api/docs", app, document);
     const PORT = process.env.PORT || 3000;
     await app.listen(PORT);
-    console.log(`🚀 Servidor corriendo en: PUERTO:${PORT}/api/docs`);
+    console.log(`🚀 Servidor corriendo en: http://localhost:${PORT}/api/docs`);
 }
 bootstrap();
 //# sourceMappingURL=main.js.map
