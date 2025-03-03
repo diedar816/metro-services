@@ -28,7 +28,7 @@ async function bootstrap() {
         })(req, res, next);
     });
     const swaggerOptions = new swagger_1.DocumentBuilder()
-        .setTitle("API de Usuarios")
+        .setTitle("API de Metro")
         .setDescription("Documentación de la API de Usuarios para Satélite, Viáticos y Kactus.")
         .setVersion("1.0")
         .addApiKey({ type: "apiKey", name: "x-api-key", in: "header" }, "API-KEY")
@@ -41,7 +41,7 @@ async function bootstrap() {
             persistAuthorization: true,
         },
     });
-    const PORT = process.env.PORT || 3000;
+    const PORT = process.env.PORT || 3007;
     await app.listen(PORT);
     console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
     console.log(`📖 Swagger docs en http://localhost:${PORT}/api/docs`);

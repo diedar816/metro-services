@@ -14,14 +14,21 @@ const usuario_entity_1 = require("./entities/usuario.entity");
 const satelite_controller_1 = require("./controllers/satelite.controller");
 const viaticos_controller_1 = require("./controllers/viaticos.controller");
 const usuario_controller_1 = require("./controllers/usuario.controller");
+const ausentismo_entity_1 = require("./entities/ausentismo.entity");
+const ausentismo_controller_1 = require("./controllers/ausentismo.controller");
 let UsuariosModule = class UsuariosModule {
 };
 exports.UsuariosModule = UsuariosModule;
 exports.UsuariosModule = UsuariosModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([usuario_entity_1.Usuario])],
+        imports: [typeorm_1.TypeOrmModule.forFeature([usuario_entity_1.Usuario, ausentismo_entity_1.Ausentismo])],
         providers: [usuarios_service_1.UsuariosService],
-        controllers: [usuario_controller_1.UsuariosController, satelite_controller_1.SateliteController, viaticos_controller_1.ViaticosController],
+        controllers: [
+            usuario_controller_1.UsuariosController,
+            satelite_controller_1.SateliteController,
+            viaticos_controller_1.ViaticosController,
+            ausentismo_controller_1.AusentismoController,
+        ],
         exports: [usuarios_service_1.UsuariosService],
     })
 ], UsuariosModule);

@@ -1,13 +1,14 @@
-import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { typeOrmConfig } from './config/database.config';
-import { UsuariosModule } from './usuarios/usuarios.module';
-import { SeccionalesModule } from './seccionales/seccionales.module';
-import { UsuariosController } from './usuarios/controllers/usuario.controller';
-import { SateliteController } from './usuarios/controllers/satelite.controller';
-import { ViaticosController } from './usuarios/controllers/viaticos.controller';
-import { ApiKeyMiddleware } from './middlewares/api-key.middleware';
-import { ConfigModule } from '@nestjs/config';
+import { Module, MiddlewareConsumer, NestModule } from "@nestjs/common";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { typeOrmConfig } from "./config/database.config";
+import { UsuariosModule } from "./usuarios/usuarios.module";
+import { SeccionalesModule } from "./seccionales/seccionales.module";
+import { UsuariosController } from "./usuarios/controllers/usuario.controller";
+import { SateliteController } from "./usuarios/controllers/satelite.controller";
+import { ViaticosController } from "./usuarios/controllers/viaticos.controller";
+import { ApiKeyMiddleware } from "./middlewares/api-key.middleware";
+import { ConfigModule } from "@nestjs/config";
+import { AusentismoController } from "./usuarios/controllers/ausentismo.controller";
 
 @Module({
   imports: [
@@ -16,10 +17,15 @@ import { ConfigModule } from '@nestjs/config';
     UsuariosModule,
     SeccionalesModule,
   ],
-  controllers: [UsuariosController, SateliteController, ViaticosController],
+  controllers: [
+    UsuariosController,
+    SateliteController,
+    ViaticosController,
+    AusentismoController,
+  ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(ApiKeyMiddleware).forRoutes('*'); // Seguridad con API Keys en todas las rutas
+    consumer.apply(ApiKeyMiddleware).forRoutes("*"); // Seguridad con API Keys en todas las rutas
   }
 }

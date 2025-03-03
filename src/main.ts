@@ -10,7 +10,7 @@ async function bootstrap() {
 
   // Configuración global de validaciones
   app.useGlobalPipes(
-    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }),
+    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true })
   );
 
   // Middleware para excluir la ruta de Swagger de helmet
@@ -36,11 +36,10 @@ async function bootstrap() {
     })(req, res, next);
   });
 
-  // Configuración de Swagger
   const swaggerOptions = new DocumentBuilder()
-    .setTitle("API de Usuarios")
+    .setTitle("API de Metro")
     .setDescription(
-      "Documentación de la API de Usuarios para Satélite, Viáticos y Kactus.",
+      "Documentación de la API de Usuarios para Satélite, Viáticos y Kactus."
     )
     .setVersion("1.0")
     .addApiKey({ type: "apiKey", name: "x-api-key", in: "header" }, "API-KEY")
@@ -55,7 +54,7 @@ async function bootstrap() {
     },
   });
 
-  const PORT = process.env.PORT || 3000;
+  const PORT = process.env.PORT || 3007;
   await app.listen(PORT);
   console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
   console.log(`📖 Swagger docs en http://localhost:${PORT}/api/docs`);

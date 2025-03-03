@@ -17,9 +17,10 @@ const satelite_controller_1 = require("./usuarios/controllers/satelite.controlle
 const viaticos_controller_1 = require("./usuarios/controllers/viaticos.controller");
 const api_key_middleware_1 = require("./middlewares/api-key.middleware");
 const config_1 = require("@nestjs/config");
+const ausentismo_controller_1 = require("./usuarios/controllers/ausentismo.controller");
 let AppModule = class AppModule {
     configure(consumer) {
-        consumer.apply(api_key_middleware_1.ApiKeyMiddleware).forRoutes('*');
+        consumer.apply(api_key_middleware_1.ApiKeyMiddleware).forRoutes("*");
     }
 };
 exports.AppModule = AppModule;
@@ -31,7 +32,12 @@ exports.AppModule = AppModule = __decorate([
             usuarios_module_1.UsuariosModule,
             seccionales_module_1.SeccionalesModule,
         ],
-        controllers: [usuario_controller_1.UsuariosController, satelite_controller_1.SateliteController, viaticos_controller_1.ViaticosController],
+        controllers: [
+            usuario_controller_1.UsuariosController,
+            satelite_controller_1.SateliteController,
+            viaticos_controller_1.ViaticosController,
+            ausentismo_controller_1.AusentismoController,
+        ],
     })
 ], AppModule);
 //# sourceMappingURL=app.module.js.map

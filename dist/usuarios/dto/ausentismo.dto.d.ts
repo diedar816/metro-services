@@ -1,0 +1,9 @@
+export declare class AusentismoDto {
+    NRO_CEDULA: string;
+    NRO_NOVEDAD: string;
+    FEC_NOVEDAD: string;
+    FEC_REGISTRO: string;
+    FEC_INICIAL: string;
+    FEC_FINAL: string;
+    NOM_LICENCIA: string;
+}

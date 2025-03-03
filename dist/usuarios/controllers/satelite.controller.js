@@ -28,24 +28,26 @@ let SateliteController = class SateliteController {
 };
 exports.SateliteController = SateliteController;
 __decorate([
-    (0, common_1.Get)('/searchFull'),
-    (0, swagger_1.ApiOperation)({ summary: 'Buscar usuario en SATÉLITE por documento o nombre' }),
-    (0, swagger_1.ApiQuery)({ name: 'numDocumento', required: false }),
-    (0, swagger_1.ApiQuery)({ name: 'nombres', required: false }),
-    (0, swagger_1.ApiQuery)({ name: 'primerApellido', required: false }),
+    (0, common_1.Get)("/searchFull"),
+    (0, swagger_1.ApiOperation)({
+        summary: "Buscar usuario en SATÉLITE por documento o nombre",
+    }),
+    (0, swagger_1.ApiQuery)({ name: "numDocumento", required: false }),
+    (0, swagger_1.ApiQuery)({ name: "nombres", required: false }),
+    (0, swagger_1.ApiQuery)({ name: "primerApellido", required: false }),
     (0, swagger_1.ApiResponse)({ status: 200, type: usuario_satelite_dto_1.UsuarioSateliteDto }),
-    __param(0, (0, common_1.Query)('numDocumento')),
-    __param(1, (0, common_1.Query)('nombres')),
-    __param(2, (0, common_1.Query)('primerApellido')),
+    __param(0, (0, common_1.Query)("numDocumento")),
+    __param(1, (0, common_1.Query)("nombres")),
+    __param(2, (0, common_1.Query)("primerApellido")),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, String, String]),
     __metadata("design:returntype", Promise)
 ], SateliteController.prototype, "searchFull", null);
 exports.SateliteController = SateliteController = __decorate([
-    (0, swagger_1.ApiTags)('SATÉLITE - Usuarios'),
-    (0, common_1.Controller)('satelite/usuarios'),
+    (0, swagger_1.ApiTags)("SATÉLITE - Usuarios"),
+    (0, common_1.Controller)("satelite/usuarios"),
     (0, common_1.UseGuards)(api_key_guard_1.ApiKeyGuard),
-    (0, swagger_1.ApiSecurity)('API-KEY'),
+    (0, swagger_1.ApiSecurity)("API-KEY"),
     __metadata("design:paramtypes", [usuarios_service_1.UsuariosService])
 ], SateliteController);
 //# sourceMappingURL=satelite.controller.js.map

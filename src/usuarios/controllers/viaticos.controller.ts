@@ -1,23 +1,100 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
-import { UsuariosService } from '../services/usuarios.service';
-import { ApiTags, ApiOperation, ApiQuery, ApiResponse, ApiSecurity } from '@nestjs/swagger';
-import { ApiKeyGuard } from '../../guards/api-key.guard';
-import { UsuarioViaticosDto } from '../dto/usuario-viaticos.dto';
+import {
+  Controller,
+  Get,
+  NotFoundException,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
+import { UsuariosService } from "../services/usuarios.service";
+import {
+  ApiTags,
+  ApiOperation,
+  ApiQuery,
+  ApiResponse,
+  ApiSecurity,
+} from "@nestjs/swagger";
+import { ApiKeyGuard } from "../../guards/api-key.guard";
+import { UsuarioViaticosDto } from "../dto/usuario-viaticos.dto";
+import { AusentismoDto } from "../dto/ausentismo.dto";
 
-@ApiTags('VIÁTICOS - Usuarios')
-@Controller('viaticos/usuarios')
-@UseGuards(ApiKeyGuard) 
-@ApiSecurity('API-KEY')
+@ApiTags("VIÁTICOS - Usuarios")
+@Controller("viaticos/usuarios")
+@UseGuards(ApiKeyGuard)
+@ApiSecurity("API-KEY")
 export class ViaticosController {
   constructor(private readonly usuariosService: UsuariosService) {}
 
-  @Get('/searchFull')
-  @ApiOperation({ summary: 'Buscar usuario en VIÁTICOS por documento o nombre' })
-  @ApiQuery({ name: 'numDocumento', required: false })
-  @ApiQuery({ name: 'nombres', required: false })
-  @ApiQuery({ name: 'primerApellido', required: false })
+  @Get("/searchFull")
+  @ApiOperation({
+    summary: "Buscar usuario en VIÁTICOS por documento o nombre",
+  })
+  @ApiQuery({ name: "numDocumento", required: false })
+  @ApiQuery({ name: "nombres", required: false })
+  @ApiQuery({ name: "primerApellido", required: false })
   @ApiResponse({ status: 200, type: UsuarioViaticosDto })
-  async searchFull(@Query('numDocumento') numDocumento?: string, @Query('nombres') nombres?: string, @Query('primerApellido') primerApellido?: string) {
-    return this.usuariosService.searchFull(numDocumento, nombres, primerApellido);
+  async searchFull(
+    @Query("numDocumento") numDocumento?: string,
+    @Query("nombres") nombres?: string,
+    @Query("primerApellido") primerApellido?: string
+  ) {
+    return this.usuariosService.searchFull(
+      numDocumento,
+      nombres,
+      primerApellido
+    );
+  }
+
+  @Get("/searchAusentismo")
+  @ApiOperation({
+    summary: "Buscar ausentismo por número de documento y rango de fechas",
+  })
+  @ApiQuery({ name: "numDocumento", required: true })
+  @ApiQuery({ name: "fechaInicio", required: true })
+  @ApiQuery({ name: "fechaFinal", required: true })
+  @ApiResponse({ status: 200, type: [AusentismoDto] })
+  @ApiResponse({
+    status: 404,
+    description:
+      "No existe ausentismo para el funcionario en el rango de fechas especificado",
+  })
+  @Get("/searchAusentismo")
+  @ApiOperation({
+    summary: "Buscar ausentismo por número de documento y rango de fechas",
+  })
+  @ApiQuery({ name: "numDocumento", required: true })
+  @ApiQuery({
+    name: "fechaInicio",
+    required: true,
+    description: "Fecha de inicio en formato DD-MM-YYYY",
+  })
+  @ApiQuery({
+    name: "fechaFinal",
+    required: true,
+    description: "Fecha final en formato DD-MM-YYYY",
+  })
+  @ApiResponse({ status: 200, type: [AusentismoDto] })
+  @ApiResponse({
+    status: 404,
+    description:
+      "No existe ausentismo para el funcionario en el rango de fechas",
+  })
+  async searchAusentismo(
+    @Query("numDocumento") numDocumento: string,
+    @Query("fechaInicio") fechaInicio: string,
+    @Query("fechaFinal") fechaFinal: string
+  ) {
+    const ausentismo = await this.usuariosService.searchAusentismo(
+      numDocumento,
+      fechaInicio,
+      fechaFinal
+    );
+
+    if (ausentismo.length === 0) {
+      throw new NotFoundException(
+        "No existe ausentismo del funcionario en el rango de fechas"
+      );
+    }
+
+    return ausentismo;
   }
 }

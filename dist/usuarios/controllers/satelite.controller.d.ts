@@ -1,4 +1,4 @@
-import { UsuariosService } from '../services/usuarios.service';
+import { UsuariosService } from "../services/usuarios.service";
 export declare class SateliteController {
     private readonly usuariosService;
     constructor(usuariosService: UsuariosService);
