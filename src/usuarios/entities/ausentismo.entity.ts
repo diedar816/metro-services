@@ -12,5 +12,5 @@ export class Ausentismo {
   @Column({ name: "FEC_FINAL" })
   fechaFinal: Date;
   @Column({ name: "NOM_LICENCIA" })
-  nomLicencia: string;
+  nomAusentismo: string;
 }

@@ -3,5 +3,5 @@ export declare class Ausentismo {
     numNovedad: string;
     fechaInicial: Date;
     fechaFinal: Date;
-    nomLicencia: string;
+    nomAusentismo: string;
 }

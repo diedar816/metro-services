@@ -20,5 +20,5 @@ export class AusentismoDto {
   FEC_FINAL: string;
 
   @ApiProperty({ example: "Licencia Médica" })
-  NOM_LICENCIA: string;
+  NOM_AUSENTISMO: string;
 }
