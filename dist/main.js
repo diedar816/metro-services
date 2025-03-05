@@ -4,7 +4,6 @@ const core_1 = require("@nestjs/core");
 const app_module_1 = require("./app.module");
 const swagger_1 = require("@nestjs/swagger");
 const helmet_1 = require("helmet");
-const express_rate_limit_1 = require("express-rate-limit");
 const common_1 = require("@nestjs/common");
 async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_1.AppModule);
@@ -14,18 +13,6 @@ async function bootstrap() {
             return next();
         }
         (0, helmet_1.default)({ contentSecurityPolicy: false })(req, res, next);
-    });
-    app.use((req, res, next) => {
-        if (req.originalUrl.startsWith("/api/docs")) {
-            return next();
-        }
-        (0, express_rate_limit_1.default)({
-            windowMs: 15 * 60 * 1000,
-            max: 100,
-            standardHeaders: true,
-            legacyHeaders: false,
-            message: "Demasiadas solicitudes desde esta IP, intente nuevamente más tarde.",
-        })(req, res, next);
     });
     const swaggerOptions = new swagger_1.DocumentBuilder()
         .setTitle("API de Metro")

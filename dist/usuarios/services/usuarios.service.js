@@ -19,6 +19,7 @@ const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const usuario_entity_1 = require("../entities/usuario.entity");
 const ausentismo_entity_1 = require("../entities/ausentismo.entity");
+const monitor_decorator_1 = require("../../common/decorators/monitor.decorator");
 let UsuariosService = UsuariosService_1 = class UsuariosService {
     constructor(usuarioRepository, ausentismoRepository) {
         this.usuarioRepository = usuarioRepository;
@@ -26,63 +27,111 @@ let UsuariosService = UsuariosService_1 = class UsuariosService {
         this.logger = new common_1.Logger(UsuariosService_1.name);
     }
     async searchByEmail(email) {
-        const query = `
-      SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO,
-             COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION, NOM_CORREO
-      FROM kctinter.datos_funcionario
-      WHERE NOM_CORREO = :email AND COD_EST_PLANTA = 'A'
-    `;
-        const result = await this.usuarioRepository.query(query, [email]);
-        if (result.length === 0) {
-            throw new common_1.NotFoundException("No existe funcionario con ese correo");
+        if (!email) {
+            throw new common_1.NotFoundException("El correo electrónico es requerido");
         }
-        return result[0];
+        try {
+            const query = `
+        SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO,
+               COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION, NOM_CORREO
+        FROM kctinter.datos_funcionario
+        WHERE NOM_CORREO = :email AND COD_EST_PLANTA = 'A'
+      `;
+            const result = await this.usuarioRepository.query(query, [email]);
+            if (result.length === 0) {
+                throw new common_1.NotFoundException("No existe funcionario con ese correo");
+            }
+            return result[0];
+        }
+        catch (error) {
+            this.logger.error(`Error al buscar por email: ${error.message}`);
+            if (error instanceof common_1.NotFoundException) {
+                throw error;
+            }
+            throw new common_1.NotFoundException("Error al consultar funcionario por correo");
+        }
     }
     async searchByDocument(numDocumento) {
-        const query = `
-      SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO,
-             COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION
-      FROM kctinter.datos_funcionario
-      WHERE NUM_DOCUMENTO = :numDocumento AND COD_EST_PLANTA = 'A'
-    `;
-        const result = await this.usuarioRepository.query(query, [numDocumento]);
-        if (result.length === 0) {
-            throw new common_1.NotFoundException("No existe funcionario con esa identificación");
+        if (!numDocumento) {
+            throw new common_1.NotFoundException("El número de documento es requerido");
         }
-        return result[0];
+        try {
+            const query = `
+        SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO,
+               COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION
+        FROM kctinter.datos_funcionario
+        WHERE NUM_DOCUMENTO = :numDocumento AND COD_EST_PLANTA = 'A'
+      `;
+            const result = await this.usuarioRepository.query(query, [numDocumento]);
+            if (result.length === 0) {
+                throw new common_1.NotFoundException("No existe funcionario con esa identificación");
+            }
+            return result[0];
+        }
+        catch (error) {
+            this.logger.error(`Error al buscar por documento: ${error.message}`);
+            if (error instanceof common_1.NotFoundException) {
+                throw error;
+            }
+            throw new common_1.NotFoundException("Error al consultar funcionario por documento");
+        }
     }
     async searchByName(nombres, primerApellido, segundoApellido) {
-        const query = `
-      SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO,
-             COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION
-      FROM kctinter.datos_funcionario
-      WHERE LOWER(NOM_NOMBRES) LIKE LOWER(:nombres)
-      AND LOWER(NOM_PRI_APELLIDO) LIKE LOWER(:primerApellido)
-      ${segundoApellido ? `AND LOWER(NOM_SEG_APELLIDO) LIKE LOWER(:segundoApellido)` : ""}
-      AND COD_EST_PLANTA = 'A'
-    `;
-        const parameters = [`%${nombres}%`, `%${primerApellido}%`];
-        if (segundoApellido)
-            parameters.push(`%${segundoApellido}%`);
-        const result = await this.usuarioRepository.query(query, parameters);
-        if (result.length === 0) {
-            throw new common_1.NotFoundException("No existe funcionario con esos criterios de búsqueda");
+        if (!nombres || !primerApellido) {
+            throw new common_1.NotFoundException("El nombre y primer apellido son requeridos");
         }
-        return result;
+        try {
+            const query = `
+        SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO,
+               COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION
+        FROM kctinter.datos_funcionario
+        WHERE LOWER(NOM_NOMBRES) LIKE LOWER(:nombres)
+        AND LOWER(NOM_PRI_APELLIDO) LIKE LOWER(:primerApellido)
+        ${segundoApellido ? `AND LOWER(NOM_SEG_APELLIDO) LIKE LOWER(:segundoApellido)` : ""}
+        AND COD_EST_PLANTA = 'A'
+      `;
+            const parameters = [`%${nombres}%`, `%${primerApellido}%`];
+            if (segundoApellido)
+                parameters.push(`%${segundoApellido}%`);
+            const result = await this.usuarioRepository.query(query, parameters);
+            if (result.length === 0) {
+                throw new common_1.NotFoundException("No existe funcionario con esos criterios de búsqueda");
+            }
+            return result;
+        }
+        catch (error) {
+            this.logger.error(`Error al buscar por nombre: ${error.message}`);
+            if (error instanceof common_1.NotFoundException) {
+                throw error;
+            }
+            throw new common_1.NotFoundException("Error al consultar funcionario por nombre");
+        }
     }
     async searchAbsense(numDocumento) {
-        const query = `
-      SELECT NUM_DOCUMENTO, COD_EST_PLANTA, NOM_EST_AUSENTISMO,
-             COD_TIP_AUSENTISMO, NOM_TIP_AUSENTISMO,
-             FEC_INI_AUSENTISMO, FEC_FIN_AUSENTISMO
-      FROM kctinter.datos_funcionario
-      WHERE NUM_DOCUMENTO = :numDocumento
-    `;
-        const result = await this.ausentismoRepository.query(query, [numDocumento]);
-        if (result.length === 0) {
-            throw new common_1.NotFoundException("No existe funcionario con esa identificación");
+        if (!numDocumento) {
+            throw new common_1.NotFoundException("El número de documento es requerido");
         }
-        return result;
+        try {
+            const query = `
+        SELECT NUM_DOCUMENTO, COD_EST_PLANTA, NOM_EST_AUSENTISMO,
+               COD_TIP_AUSENTISMO, NOM_TIP_AUSENTISMO,
+               FEC_INI_AUSENTISMO, FEC_FIN_AUSENTISMO
+        FROM kctinter.datos_funcionario
+        WHERE NUM_DOCUMENTO = :numDocumento
+      `;
+            const result = await this.ausentismoRepository.query(query, [numDocumento]);
+            if (result.length === 0) {
+                throw new common_1.NotFoundException("No existe funcionario con esa identificación");
+            }
+            return result;
+        }
+        catch (error) {
+            this.logger.error(`Error al buscar ausentismo: ${error.message}`);
+            if (error instanceof common_1.NotFoundException) {
+                throw error;
+            }
+            throw new common_1.NotFoundException("Error al consultar ausentismo");
+        }
     }
     async searchFull(numDocumento, nombres, primerApellido, segundoApellido) {
         if (numDocumento) {
@@ -96,21 +145,81 @@ let UsuariosService = UsuariosService_1 = class UsuariosService {
         }
     }
     async searchAusentismo(numDocumento, fechaInicio, fechaFinal) {
+        if (!numDocumento || !fechaInicio || !fechaFinal) {
+            throw new common_1.NotFoundException("Debe proporcionar el número de documento y el rango de fechas");
+        }
+        const dateRegex = /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/;
+        if (!dateRegex.test(fechaInicio) || !dateRegex.test(fechaFinal)) {
+            throw new common_1.NotFoundException("El formato de fecha debe ser DD/MM/YYYY");
+        }
         const query = `
       SELECT NRO_CEDULA, NRO_NOVEDAD, FEC_NOVEDAD, FEC_REGISTRO, FEC_INICIAL, FEC_FINAL, NOM_LICENCIA
       FROM kctinter.datos_ausentismos
       WHERE NRO_CEDULA = :1
-        AND FEC_INICIAL >= TO_DATE(:2, 'DD/MM/YYYY')
-        AND FEC_FINAL <= TO_DATE(:3, 'DD/MM/YYYY')
+        AND NOT (
+          FEC_FINAL < TO_DATE(:2, 'DD/MM/YYYY')
+          OR 
+          FEC_INICIAL > TO_DATE(:3, 'DD/MM/YYYY')
+        )
+      ORDER BY FEC_INICIAL ASC
     `;
-        return await this.ausentismoRepository.query(query, [
-            numDocumento,
-            fechaInicio,
-            fechaFinal,
-        ]);
+        try {
+            const result = await this.ausentismoRepository.query(query, [
+                numDocumento,
+                fechaInicio,
+                fechaFinal,
+            ]);
+            if (result.length === 0) {
+                throw new common_1.NotFoundException("No se encontraron registros de ausentismo para el rango de fechas especificado");
+            }
+            return result;
+        }
+        catch (error) {
+            this.logger.error(`Error al buscar ausentismo: ${error.message}`);
+            if (error instanceof common_1.NotFoundException) {
+                throw error;
+            }
+            throw new common_1.NotFoundException("Error al consultar los registros de ausentismo");
+        }
     }
 };
 exports.UsuariosService = UsuariosService;
+__decorate([
+    (0, monitor_decorator_1.Monitor)(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], UsuariosService.prototype, "searchByEmail", null);
+__decorate([
+    (0, monitor_decorator_1.Monitor)(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], UsuariosService.prototype, "searchByDocument", null);
+__decorate([
+    (0, monitor_decorator_1.Monitor)(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, String]),
+    __metadata("design:returntype", Promise)
+], UsuariosService.prototype, "searchByName", null);
+__decorate([
+    (0, monitor_decorator_1.Monitor)(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], UsuariosService.prototype, "searchAbsense", null);
+__decorate([
+    (0, monitor_decorator_1.Monitor)(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, String, String]),
+    __metadata("design:returntype", Promise)
+], UsuariosService.prototype, "searchFull", null);
+__decorate([
+    (0, monitor_decorator_1.Monitor)(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, String]),
+    __metadata("design:returntype", Promise)
+], UsuariosService.prototype, "searchAusentismo", null);
 exports.UsuariosService = UsuariosService = UsuariosService_1 = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, typeorm_1.InjectRepository)(usuario_entity_1.Usuario)),

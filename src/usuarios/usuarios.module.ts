@@ -8,10 +8,18 @@ import { UsuariosController } from "./controllers/usuario.controller";
 
 import { Ausentismo } from "./entities/ausentismo.entity";
 import { AusentismoController } from "./controllers/ausentismo.controller";
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { MonitorInterceptor } from '../common/interceptors/monitor.interceptor';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Usuario, Ausentismo])],
-  providers: [UsuariosService],
+  providers: [
+    UsuariosService,
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: MonitorInterceptor,
+    },
+  ],
   controllers: [
     UsuariosController,
     SateliteController,

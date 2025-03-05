@@ -3,6 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Usuario } from "../entities/usuario.entity";
 import { Ausentismo } from "../entities/ausentismo.entity";
+import { Monitor } from "src/common/decorators/monitor.decorator";
 
 @Injectable()
 export class UsuariosService {
@@ -15,91 +16,134 @@ export class UsuariosService {
     private readonly ausentismoRepository: Repository<Ausentismo>
   ) {}
 
+  @Monitor()
   async searchByEmail(email: string) {
-    const query = `
-      SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO,
-             COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION, NOM_CORREO
-      FROM kctinter.datos_funcionario
-      WHERE NOM_CORREO = :email AND COD_EST_PLANTA = 'A'
-    `;
-
-    const result = await this.usuarioRepository.query(query, [email]);
-
-    if (result.length === 0) {
-      throw new NotFoundException("No existe funcionario con ese correo");
+    if (!email) {
+      throw new NotFoundException("El correo electrónico es requerido");
     }
 
-    return result[0];
+    try {
+      const query = `
+        SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO,
+               COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION, NOM_CORREO
+        FROM kctinter.datos_funcionario
+        WHERE NOM_CORREO = :email AND COD_EST_PLANTA = 'A'
+      `;
+
+      const result = await this.usuarioRepository.query(query, [email]);
+
+      if (result.length === 0) {
+        throw new NotFoundException("No existe funcionario con ese correo");
+      }
+
+      return result[0];
+    } catch (error) {
+      this.logger.error(`Error al buscar por email: ${error.message}`);
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new NotFoundException("Error al consultar funcionario por correo");
+    }
   }
 
+  @Monitor()
   async searchByDocument(numDocumento: string) {
-    const query = `
-      SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO,
-             COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION
-      FROM kctinter.datos_funcionario
-      WHERE NUM_DOCUMENTO = :numDocumento AND COD_EST_PLANTA = 'A'
-    `;
-
-    const result = await this.usuarioRepository.query(query, [numDocumento]);
-
-    if (result.length === 0) {
-      throw new NotFoundException(
-        "No existe funcionario con esa identificación"
-      );
+    if (!numDocumento) {
+      throw new NotFoundException("El número de documento es requerido");
     }
 
-    return result[0];
+    try {
+      const query = `
+        SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO,
+               COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION
+        FROM kctinter.datos_funcionario
+        WHERE NUM_DOCUMENTO = :numDocumento AND COD_EST_PLANTA = 'A'
+      `;
+
+      const result = await this.usuarioRepository.query(query, [numDocumento]);
+
+      if (result.length === 0) {
+        throw new NotFoundException("No existe funcionario con esa identificación");
+      }
+
+      return result[0];
+    } catch (error) {
+      this.logger.error(`Error al buscar por documento: ${error.message}`);
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new NotFoundException("Error al consultar funcionario por documento");
+    }
   }
 
-  async searchByName(
-    nombres: string,
-    primerApellido: string,
-    segundoApellido?: string
-  ) {
-    const query = `
-      SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO,
-             COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION
-      FROM kctinter.datos_funcionario
-      WHERE LOWER(NOM_NOMBRES) LIKE LOWER(:nombres)
-      AND LOWER(NOM_PRI_APELLIDO) LIKE LOWER(:primerApellido)
-      ${segundoApellido ? `AND LOWER(NOM_SEG_APELLIDO) LIKE LOWER(:segundoApellido)` : ""}
-      AND COD_EST_PLANTA = 'A'
-    `;
-
-    const parameters = [`%${nombres}%`, `%${primerApellido}%`];
-    if (segundoApellido) parameters.push(`%${segundoApellido}%`);
-
-    const result = await this.usuarioRepository.query(query, parameters);
-
-    if (result.length === 0) {
-      throw new NotFoundException(
-        "No existe funcionario con esos criterios de búsqueda"
-      );
+  @Monitor()
+  async searchByName(nombres: string, primerApellido: string, segundoApellido?: string) {
+    if (!nombres || !primerApellido) {
+      throw new NotFoundException("El nombre y primer apellido son requeridos");
     }
 
-    return result;
+    try {
+      const query = `
+        SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO,
+               COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION
+        FROM kctinter.datos_funcionario
+        WHERE LOWER(NOM_NOMBRES) LIKE LOWER(:nombres)
+        AND LOWER(NOM_PRI_APELLIDO) LIKE LOWER(:primerApellido)
+        ${segundoApellido ? `AND LOWER(NOM_SEG_APELLIDO) LIKE LOWER(:segundoApellido)` : ""}
+        AND COD_EST_PLANTA = 'A'
+      `;
+
+      const parameters = [`%${nombres}%`, `%${primerApellido}%`];
+      if (segundoApellido) parameters.push(`%${segundoApellido}%`);
+
+      const result = await this.usuarioRepository.query(query, parameters);
+
+      if (result.length === 0) {
+        throw new NotFoundException("No existe funcionario con esos criterios de búsqueda");
+      }
+
+      return result;
+    } catch (error) {
+      this.logger.error(`Error al buscar por nombre: ${error.message}`);
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new NotFoundException("Error al consultar funcionario por nombre");
+    }
   }
 
+  @Monitor()
   async searchAbsense(numDocumento: string) {
-    const query = `
-      SELECT NUM_DOCUMENTO, COD_EST_PLANTA, NOM_EST_AUSENTISMO,
-             COD_TIP_AUSENTISMO, NOM_TIP_AUSENTISMO,
-             FEC_INI_AUSENTISMO, FEC_FIN_AUSENTISMO
-      FROM kctinter.datos_funcionario
-      WHERE NUM_DOCUMENTO = :numDocumento
-    `;
-
-    const result = await this.ausentismoRepository.query(query, [numDocumento]);
-
-    if (result.length === 0) {
-      throw new NotFoundException(
-        "No existe funcionario con esa identificación"
-      );
+    if (!numDocumento) {
+      throw new NotFoundException("El número de documento es requerido");
     }
 
-    return result;
+    try {
+      const query = `
+        SELECT NUM_DOCUMENTO, COD_EST_PLANTA, NOM_EST_AUSENTISMO,
+               COD_TIP_AUSENTISMO, NOM_TIP_AUSENTISMO,
+               FEC_INI_AUSENTISMO, FEC_FIN_AUSENTISMO
+        FROM kctinter.datos_funcionario
+        WHERE NUM_DOCUMENTO = :numDocumento
+      `;
+
+      const result = await this.ausentismoRepository.query(query, [numDocumento]);
+
+      if (result.length === 0) {
+        throw new NotFoundException("No existe funcionario con esa identificación");
+      }
+
+      return result;
+    } catch (error) {
+      this.logger.error(`Error al buscar ausentismo: ${error.message}`);
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new NotFoundException("Error al consultar ausentismo");
+    }
   }
 
+  @Monitor()
   async searchFull(
     numDocumento?: string,
     nombres?: string,
@@ -117,23 +161,60 @@ export class UsuariosService {
     }
   }
 
+  @Monitor()
   async searchAusentismo(
     numDocumento: string,
     fechaInicio: string,
     fechaFinal: string
   ) {
+    if (!numDocumento || !fechaInicio || !fechaFinal) {
+      throw new NotFoundException(
+        "Debe proporcionar el número de documento y el rango de fechas"
+      );
+    }
+
+    // Validate date format (DD/MM/YYYY)
+    const dateRegex = /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/;
+    if (!dateRegex.test(fechaInicio) || !dateRegex.test(fechaFinal)) {
+      throw new NotFoundException(
+        "El formato de fecha debe ser DD/MM/YYYY"
+      );
+    }
+
     const query = `
       SELECT NRO_CEDULA, NRO_NOVEDAD, FEC_NOVEDAD, FEC_REGISTRO, FEC_INICIAL, FEC_FINAL, NOM_LICENCIA
       FROM kctinter.datos_ausentismos
       WHERE NRO_CEDULA = :1
-        AND FEC_INICIAL >= TO_DATE(:2, 'DD/MM/YYYY')
-        AND FEC_FINAL <= TO_DATE(:3, 'DD/MM/YYYY')
+        AND NOT (
+          FEC_FINAL < TO_DATE(:2, 'DD/MM/YYYY')
+          OR 
+          FEC_INICIAL > TO_DATE(:3, 'DD/MM/YYYY')
+        )
+      ORDER BY FEC_INICIAL ASC
     `;
 
-    return await this.ausentismoRepository.query(query, [
-      numDocumento,
-      fechaInicio,
-      fechaFinal,
-    ]);
+    try {
+      const result = await this.ausentismoRepository.query(query, [
+        numDocumento,
+        fechaInicio,
+        fechaFinal,
+      ]);
+
+      if (result.length === 0) {
+        throw new NotFoundException(
+          "No se encontraron registros de ausentismo para el rango de fechas especificado"
+        );
+      }
+
+      return result;
+    } catch (error) {
+      this.logger.error(`Error al buscar ausentismo: ${error.message}`);
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new NotFoundException(
+        "Error al consultar los registros de ausentismo"
+      );
+    }
   }
 }

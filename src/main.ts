@@ -21,20 +21,8 @@ async function bootstrap() {
     helmet({ contentSecurityPolicy: false })(req, res, next);
   });
 
-  // Middleware para excluir la ruta de Swagger del rateLimit
-  app.use((req, res, next) => {
-    if (req.originalUrl.startsWith("/api/docs")) {
-      return next();
-    }
-    rateLimit({
-      windowMs: 15 * 60 * 1000, // 15 minutos
-      max: 100, // Límite de solicitudes
-      standardHeaders: true,
-      legacyHeaders: false,
-      message:
-        "Demasiadas solicitudes desde esta IP, intente nuevamente más tarde.",
-    })(req, res, next);
-  });
+
+
 
   const swaggerOptions = new DocumentBuilder()
     .setTitle("API de Metro")

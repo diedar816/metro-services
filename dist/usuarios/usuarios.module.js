@@ -16,13 +16,21 @@ const viaticos_controller_1 = require("./controllers/viaticos.controller");
 const usuario_controller_1 = require("./controllers/usuario.controller");
 const ausentismo_entity_1 = require("./entities/ausentismo.entity");
 const ausentismo_controller_1 = require("./controllers/ausentismo.controller");
+const core_1 = require("@nestjs/core");
+const monitor_interceptor_1 = require("../common/interceptors/monitor.interceptor");
 let UsuariosModule = class UsuariosModule {
 };
 exports.UsuariosModule = UsuariosModule;
 exports.UsuariosModule = UsuariosModule = __decorate([
     (0, common_1.Module)({
         imports: [typeorm_1.TypeOrmModule.forFeature([usuario_entity_1.Usuario, ausentismo_entity_1.Ausentismo])],
-        providers: [usuarios_service_1.UsuariosService],
+        providers: [
+            usuarios_service_1.UsuariosService,
+            {
+                provide: core_1.APP_INTERCEPTOR,
+                useClass: monitor_interceptor_1.MonitorInterceptor,
+            },
+        ],
         controllers: [
             usuario_controller_1.UsuariosController,
             satelite_controller_1.SateliteController,
