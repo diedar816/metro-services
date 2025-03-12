@@ -14,8 +14,8 @@ import {
   ApiSecurity,
 } from "@nestjs/swagger";
 import { ApiKeyGuard } from "../../guards/api-key.guard";
-import { UsuarioViaticosDto } from "../dto/usuario-viaticos.dto";
 import { AusentismoDto } from "../dto/ausentismo.dto";
+import { InfoUsuariosDto } from "../dto/info-usuarios.dto";  // Update import
 
 @ApiTags("VIÁTICOS - Usuarios")
 @Controller("viaticos/usuarios")
@@ -24,24 +24,58 @@ import { AusentismoDto } from "../dto/ausentismo.dto";
 export class ViaticosController {
   constructor(private readonly usuariosService: UsuariosService) {}
 
-  @Get("/searchFull")
+  @Get('/searchFull')
   @ApiOperation({
-    summary: "Buscar usuario en VIÁTICOS por documento o nombre",
+    summary: 'Buscar usuario en VIÁTICOS por documento o nombre',
+    description: 'Busca un usuario por número de documento o por nombre y apellidos.'
   })
-  @ApiQuery({ name: "numDocumento", required: false })
-  @ApiQuery({ name: "nombres", required: false })
-  @ApiQuery({ name: "primerApellido", required: false })
-  @ApiResponse({ status: 200, type: UsuarioViaticosDto })
+  @ApiQuery({ 
+    name: 'numDocumento', 
+    required: false, 
+    description: 'Número de documento del funcionario' 
+  })
+  @ApiQuery({ 
+    name: 'nombres', 
+    required: false, 
+    description: 'Nombres del funcionario' 
+  })
+  @ApiQuery({ 
+    name: 'primerApellido', 
+    required: false, 
+    description: 'Primer apellido del funcionario' 
+  })
+  @ApiQuery({ 
+    name: 'segundoApellido', 
+    required: false, 
+    description: 'Segundo apellido del funcionario' 
+  })
+  @ApiResponse({ 
+    status: 200, 
+    type: InfoUsuariosDto,
+    description: 'Información básica del funcionario'
+  })
+  @ApiResponse({ 
+    status: 404, 
+    description: 'No se encontró el funcionario con los criterios especificados' 
+  })
   async searchFull(
-    @Query("numDocumento") numDocumento?: string,
-    @Query("nombres") nombres?: string,
-    @Query("primerApellido") primerApellido?: string
-  ) {
-    return this.usuariosService.searchFull(
+    @Query('numDocumento') numDocumento?: string,
+    @Query('nombres') nombres?: string,
+    @Query('primerApellido') primerApellido?: string,
+    @Query('segundoApellido') segundoApellido?: string,
+  ): Promise<Partial<InfoUsuariosDto>> {
+    const result = await this.usuariosService.searchFull(
       numDocumento,
       nombres,
-      primerApellido
+      primerApellido,
+      segundoApellido,
     );
+
+    return {
+      NUM_DOCUMENTO: result.NUM_DOCUMENTO,
+      NOM_NOMBRES: result.NOM_NOMBRES,
+      NOM_PRI_APELLIDO: result.NOM_PRI_APELLIDO
+    };
   }
 
   @Get("/searchAusentismo")

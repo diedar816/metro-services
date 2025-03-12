@@ -15,15 +15,39 @@ class UsuarioSateliteDto {
 }
 exports.UsuarioSateliteDto = UsuarioSateliteDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: '123456789' }),
+    (0, swagger_1.ApiProperty)({ example: '1018444032423' }),
     __metadata("design:type", String)
-], UsuarioSateliteDto.prototype, "numDocumento", void 0);
+], UsuarioSateliteDto.prototype, "NUM_DOCUMENTO", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 'Carlos' }),
+    (0, swagger_1.ApiProperty)({ example: 'JUAN CARLOS' }),
     __metadata("design:type", String)
-], UsuarioSateliteDto.prototype, "nombres", void 0);
+], UsuarioSateliteDto.prototype, "NOM_NOMBRES", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 'Pérez' }),
+    (0, swagger_1.ApiProperty)({ example: 'PEREZ' }),
     __metadata("design:type", String)
-], UsuarioSateliteDto.prototype, "primerApellido", void 0);
+], UsuarioSateliteDto.prototype, "NOM_PRI_APELLIDO", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 'GARCIA', required: false, nullable: true }),
+    __metadata("design:type", String)
+], UsuarioSateliteDto.prototype, "NOM_SEG_APELLIDO", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 'TECNICO I' }),
+    __metadata("design:type", String)
+], UsuarioSateliteDto.prototype, "NOM_CARGO", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 'SUBDIRECCIÓN DE TICS' }),
+    __metadata("design:type", String)
+], UsuarioSateliteDto.prototype, "NOM_DEP_UBICACION", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: '01' }),
+    __metadata("design:type", String)
+], UsuarioSateliteDto.prototype, "COD_SEC_UBICACION", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 'MEDELLIN' }),
+    __metadata("design:type", String)
+], UsuarioSateliteDto.prototype, "NOM_SEC_UBICACION", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 'ANTIOQUIA' }),
+    __metadata("design:type", String)
+], UsuarioSateliteDto.prototype, "NOM_REGI", void 0);
 //# sourceMappingURL=usuario-satelite.dto.js.map

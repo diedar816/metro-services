@@ -16,6 +16,7 @@ export class ApiKeyGuard implements CanActivate {
       SateliteController: process.env.API_KEY_SATELITE,
       ViaticosController: process.env.API_KEY_VIATICOS,
       UsuariosController: process.env.API_KEY_KACTUS,
+      LdapController: process.env.API_KEY_LDAP,
     };
 
     const controllerName = context.getClass().name;

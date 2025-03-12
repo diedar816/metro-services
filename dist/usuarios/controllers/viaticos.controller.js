@@ -17,14 +17,19 @@ const common_1 = require("@nestjs/common");
 const usuarios_service_1 = require("../services/usuarios.service");
 const swagger_1 = require("@nestjs/swagger");
 const api_key_guard_1 = require("../../guards/api-key.guard");
-const usuario_viaticos_dto_1 = require("../dto/usuario-viaticos.dto");
 const ausentismo_dto_1 = require("../dto/ausentismo.dto");
+const info_usuarios_dto_1 = require("../dto/info-usuarios.dto");
 let ViaticosController = class ViaticosController {
     constructor(usuariosService) {
         this.usuariosService = usuariosService;
     }
-    async searchFull(numDocumento, nombres, primerApellido) {
-        return this.usuariosService.searchFull(numDocumento, nombres, primerApellido);
+    async searchFull(numDocumento, nombres, primerApellido, segundoApellido) {
+        const result = await this.usuariosService.searchFull(numDocumento, nombres, primerApellido, segundoApellido);
+        return {
+            NUM_DOCUMENTO: result.NUM_DOCUMENTO,
+            NOM_NOMBRES: result.NOM_NOMBRES,
+            NOM_PRI_APELLIDO: result.NOM_PRI_APELLIDO
+        };
     }
     async searchAusentismo(numDocumento, fechaInicio, fechaFinal) {
         const ausentismo = await this.usuariosService.searchAusentismo(numDocumento, fechaInicio, fechaFinal);
@@ -36,19 +41,46 @@ let ViaticosController = class ViaticosController {
 };
 exports.ViaticosController = ViaticosController;
 __decorate([
-    (0, common_1.Get)("/searchFull"),
+    (0, common_1.Get)('/searchFull'),
     (0, swagger_1.ApiOperation)({
-        summary: "Buscar usuario en VIÁTICOS por documento o nombre",
+        summary: 'Buscar usuario en VIÁTICOS por documento o nombre',
+        description: 'Busca un usuario por número de documento o por nombre y apellidos.'
     }),
-    (0, swagger_1.ApiQuery)({ name: "numDocumento", required: false }),
-    (0, swagger_1.ApiQuery)({ name: "nombres", required: false }),
-    (0, swagger_1.ApiQuery)({ name: "primerApellido", required: false }),
-    (0, swagger_1.ApiResponse)({ status: 200, type: usuario_viaticos_dto_1.UsuarioViaticosDto }),
-    __param(0, (0, common_1.Query)("numDocumento")),
-    __param(1, (0, common_1.Query)("nombres")),
-    __param(2, (0, common_1.Query)("primerApellido")),
+    (0, swagger_1.ApiQuery)({
+        name: 'numDocumento',
+        required: false,
+        description: 'Número de documento del funcionario'
+    }),
+    (0, swagger_1.ApiQuery)({
+        name: 'nombres',
+        required: false,
+        description: 'Nombres del funcionario'
+    }),
+    (0, swagger_1.ApiQuery)({
+        name: 'primerApellido',
+        required: false,
+        description: 'Primer apellido del funcionario'
+    }),
+    (0, swagger_1.ApiQuery)({
+        name: 'segundoApellido',
+        required: false,
+        description: 'Segundo apellido del funcionario'
+    }),
+    (0, swagger_1.ApiResponse)({
+        status: 200,
+        type: info_usuarios_dto_1.InfoUsuariosDto,
+        description: 'Información básica del funcionario'
+    }),
+    (0, swagger_1.ApiResponse)({
+        status: 404,
+        description: 'No se encontró el funcionario con los criterios especificados'
+    }),
+    __param(0, (0, common_1.Query)('numDocumento')),
+    __param(1, (0, common_1.Query)('nombres')),
+    __param(2, (0, common_1.Query)('primerApellido')),
+    __param(3, (0, common_1.Query)('segundoApellido')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, String]),
+    __metadata("design:paramtypes", [String, String, String, String]),
     __metadata("design:returntype", Promise)
 ], ViaticosController.prototype, "searchFull", null);
 __decorate([

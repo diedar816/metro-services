@@ -13,12 +13,12 @@ export class UsuarioDto {
   @ApiProperty({ description: 'Segundo apellido del usuario', required: false })
   segundoApellido?: string;
 
-  @ApiProperty({ description: 'Código de la ubicación seccional' })
-  codSecUbicacion: string;
+  // @ApiProperty({ description: 'Código de la ubicación seccional' })
+  // codSecUbicacion: string;
 
-  @ApiProperty({ description: 'Código de la región', required: false })
-  codRegi?: string;
+  // @ApiProperty({ description: 'Código de la región', required: false })
+  // codRegi?: string;
 
-  @ApiProperty({ description: 'Nombre de la región', required: false })
-  nomRegi?: string;
+  // @ApiProperty({ description: 'Nombre de la región', required: false })
+  // nomRegi?: string;
 }

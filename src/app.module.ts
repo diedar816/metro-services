@@ -9,6 +9,7 @@ import { ViaticosController } from "./usuarios/controllers/viaticos.controller";
 import { ApiKeyMiddleware } from "./middlewares/api-key.middleware";
 import { ConfigModule } from "@nestjs/config";
 import { AusentismoController } from "./usuarios/controllers/ausentismo.controller";
+import { LdapController } from "./usuarios/controllers/ldap.controller";
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { AusentismoController } from "./usuarios/controllers/ausentismo.controll
     SateliteController,
     ViaticosController,
     AusentismoController,
+    LdapController
   ],
 })
 export class AppModule implements NestModule {

@@ -1,5 +1,6 @@
 export declare class UsuarioViaticosDto {
-    numDocumento: string;
-    cargo: string;
-    dependencia: string;
+    NUM_DOCUMENTO: string;
+    NOM_NOMBRES: string;
+    NOM_PRI_APELLIDO: string;
+    NOM_SEG_APELLIDO: string;
 }

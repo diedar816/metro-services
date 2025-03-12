@@ -15,15 +15,19 @@ class UsuarioViaticosDto {
 }
 exports.UsuarioViaticosDto = UsuarioViaticosDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: '123456789' }),
+    (0, swagger_1.ApiProperty)({ example: '1018444032423' }),
     __metadata("design:type", String)
-], UsuarioViaticosDto.prototype, "numDocumento", void 0);
+], UsuarioViaticosDto.prototype, "NUM_DOCUMENTO", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 'cargo' }),
+    (0, swagger_1.ApiProperty)({ example: 'JUAN CARLOS' }),
     __metadata("design:type", String)
-], UsuarioViaticosDto.prototype, "cargo", void 0);
+], UsuarioViaticosDto.prototype, "NOM_NOMBRES", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 'TiCS' }),
+    (0, swagger_1.ApiProperty)({ example: 'PEREZ' }),
     __metadata("design:type", String)
-], UsuarioViaticosDto.prototype, "dependencia", void 0);
+], UsuarioViaticosDto.prototype, "NOM_PRI_APELLIDO", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 'GARCIA', required: false, nullable: true }),
+    __metadata("design:type", String)
+], UsuarioViaticosDto.prototype, "NOM_SEG_APELLIDO", void 0);
 //# sourceMappingURL=usuario-viaticos.dto.js.map

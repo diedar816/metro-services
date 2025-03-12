@@ -18,6 +18,7 @@ const viaticos_controller_1 = require("./usuarios/controllers/viaticos.controlle
 const api_key_middleware_1 = require("./middlewares/api-key.middleware");
 const config_1 = require("@nestjs/config");
 const ausentismo_controller_1 = require("./usuarios/controllers/ausentismo.controller");
+const ldap_controller_1 = require("./usuarios/controllers/ldap.controller");
 let AppModule = class AppModule {
     configure(consumer) {
         consumer.apply(api_key_middleware_1.ApiKeyMiddleware).forRoutes("*");
@@ -37,6 +38,7 @@ exports.AppModule = AppModule = __decorate([
             satelite_controller_1.SateliteController,
             viaticos_controller_1.ViaticosController,
             ausentismo_controller_1.AusentismoController,
+            ldap_controller_1.LdapController
         ],
     })
 ], AppModule);

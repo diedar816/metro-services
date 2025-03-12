@@ -57,10 +57,12 @@ let UsuariosService = UsuariosService_1 = class UsuariosService {
         }
         try {
             const query = `
-        SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO,
-               COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION
-        FROM kctinter.datos_funcionario
-        WHERE NUM_DOCUMENTO = :numDocumento AND COD_EST_PLANTA = 'A'
+        SELECT f.NUM_DOCUMENTO, f.NOM_NOMBRES, f.NOM_PRI_APELLIDO, f.NOM_SEG_APELLIDO,
+               f.COD_CARGO, f.NOM_CARGO, f.COD_DEP_UBICACION, f.NOM_DEP_UBICACION, 
+               f.COD_SEC_UBICACION, f.NOM_SEC_UBICACION, s.NOM_REGI
+        FROM kctinter.datos_funcionario f
+        LEFT JOIN kctinter.datos_seccionales s ON f.COD_SEC_UBICACION = s.COD_SECC
+        WHERE f.NUM_DOCUMENTO = :numDocumento AND f.COD_EST_PLANTA = 'A'
       `;
             const result = await this.usuarioRepository.query(query, [numDocumento]);
             if (result.length === 0) {
@@ -82,13 +84,15 @@ let UsuariosService = UsuariosService_1 = class UsuariosService {
         }
         try {
             const query = `
-        SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO,
-               COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION
-        FROM kctinter.datos_funcionario
-        WHERE LOWER(NOM_NOMBRES) LIKE LOWER(:nombres)
-        AND LOWER(NOM_PRI_APELLIDO) LIKE LOWER(:primerApellido)
-        ${segundoApellido ? `AND LOWER(NOM_SEG_APELLIDO) LIKE LOWER(:segundoApellido)` : ""}
-        AND COD_EST_PLANTA = 'A'
+        SELECT f.NUM_DOCUMENTO, f.NOM_NOMBRES, f.NOM_PRI_APELLIDO, f.NOM_SEG_APELLIDO,
+               f.COD_CARGO, f.NOM_CARGO, f.COD_DEP_UBICACION, f.NOM_DEP_UBICACION,
+               f.COD_SEC_UBICACION, f.NOM_SEC_UBICACION, s.NOM_REGI
+        FROM kctinter.datos_funcionario f
+        LEFT JOIN kctinter.datos_seccionales s ON f.COD_SEC_UBICACION = s.COD_SECC
+        WHERE LOWER(f.NOM_NOMBRES) LIKE LOWER(:nombres)
+        AND LOWER(f.NOM_PRI_APELLIDO) LIKE LOWER(:primerApellido)
+        ${segundoApellido ? `AND LOWER(f.NOM_SEG_APELLIDO) LIKE LOWER(:segundoApellido)` : ""}
+        AND f.COD_EST_PLANTA = 'A'
       `;
             const parameters = [`%${nombres}%`, `%${primerApellido}%`];
             if (segundoApellido)

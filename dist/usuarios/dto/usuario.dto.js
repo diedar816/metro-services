@@ -30,16 +30,4 @@ __decorate([
     (0, swagger_1.ApiProperty)({ description: 'Segundo apellido del usuario', required: false }),
     __metadata("design:type", String)
 ], UsuarioDto.prototype, "segundoApellido", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Código de la ubicación seccional' }),
-    __metadata("design:type", String)
-], UsuarioDto.prototype, "codSecUbicacion", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Código de la región', required: false }),
-    __metadata("design:type", String)
-], UsuarioDto.prototype, "codRegi", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Nombre de la región', required: false }),
-    __metadata("design:type", String)
-], UsuarioDto.prototype, "nomRegi", void 0);
 //# sourceMappingURL=usuario.dto.js.map
