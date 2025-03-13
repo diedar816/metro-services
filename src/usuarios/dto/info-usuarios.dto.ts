@@ -33,4 +33,7 @@ export class InfoUsuariosDto {
 
   @ApiProperty({ example: 'ANTIOQUIA' })
   NOM_REGI: string;
+
+  @ApiProperty({ example: '1' })
+  COD_REGI: string;
 }

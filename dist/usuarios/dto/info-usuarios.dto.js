@@ -58,4 +58,8 @@ __decorate([
     (0, swagger_1.ApiProperty)({ example: 'ANTIOQUIA' }),
     __metadata("design:type", String)
 ], InfoUsuariosDto.prototype, "NOM_REGI", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: '1' }),
+    __metadata("design:type", String)
+], InfoUsuariosDto.prototype, "COD_REGI", void 0);
 //# sourceMappingURL=info-usuarios.dto.js.map

@@ -56,7 +56,7 @@ export class UsuariosService {
       const query = `
         SELECT f.NUM_DOCUMENTO, f.NOM_NOMBRES, f.NOM_PRI_APELLIDO, f.NOM_SEG_APELLIDO,
                f.COD_CARGO, f.NOM_CARGO, f.COD_DEP_UBICACION, f.NOM_DEP_UBICACION, 
-               f.COD_SEC_UBICACION, f.NOM_SEC_UBICACION, s.NOM_REGI
+               f.COD_SEC_UBICACION, f.NOM_SEC_UBICACION, s.NOM_REGI , S.COD_REGI
         FROM kctinter.datos_funcionario f
         LEFT JOIN kctinter.datos_seccionales s ON f.COD_SEC_UBICACION = s.COD_SECC
         WHERE f.NUM_DOCUMENTO = :numDocumento AND f.COD_EST_PLANTA = 'A'
@@ -88,7 +88,7 @@ export class UsuariosService {
       const query = `
         SELECT f.NUM_DOCUMENTO, f.NOM_NOMBRES, f.NOM_PRI_APELLIDO, f.NOM_SEG_APELLIDO,
                f.COD_CARGO, f.NOM_CARGO, f.COD_DEP_UBICACION, f.NOM_DEP_UBICACION,
-               f.COD_SEC_UBICACION, f.NOM_SEC_UBICACION, s.NOM_REGI
+               f.COD_SEC_UBICACION, f.NOM_SEC_UBICACION, s.NOM_REGI, COD_REGI
         FROM kctinter.datos_funcionario f
         LEFT JOIN kctinter.datos_seccionales s ON f.COD_SEC_UBICACION = s.COD_SECC
         WHERE LOWER(f.NOM_NOMBRES) LIKE LOWER(:nombres)
