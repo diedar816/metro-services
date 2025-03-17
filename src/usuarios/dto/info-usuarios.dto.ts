@@ -36,4 +36,9 @@ export class InfoUsuariosDto {
 
   @ApiProperty({ example: '1' })
   COD_REGI: string;
+
+  @ApiProperty({ example: 'ACTIVO' })
+  NOM_EST_PLANTA: string;
+
+  
 }
