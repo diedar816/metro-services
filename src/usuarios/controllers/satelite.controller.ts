@@ -1,4 +1,4 @@
-import { Controller, Get, Query, UseGuards } from "@nestjs/common";
+import { Controller, Get, NotFoundException, Query, UseGuards } from "@nestjs/common";
 import { UsuariosService } from "../services/usuarios.service";
 import {
   ApiTags,
@@ -64,14 +64,17 @@ export class SateliteController {
       segundoApellido,
     );
 
-    return {
-      NUM_DOCUMENTO: result.NUM_DOCUMENTO,
-      NOM_NOMBRES: result.NOM_NOMBRES + " " + result.NOM_PRI_APELLIDO + " " + result.NOM_SEG_APELLIDO,
-      NOM_SEC_UBICACION: result.NOM_SEC_UBICACION,
-      NOM_DEP_UBICACION: result.NOM_DEP_UBICACION,
-      NOM_EST_PLANTA: result.NOM_EST_PLANTA,
-     
+    if (!result) {
+      throw new NotFoundException('No se encontró el funcionario');
+    }
 
+    return {
+      NUM_DOCUMENTO: result.NUM_DOCUMENTO || '',
+      NOM_NOMBRES: result.NOM_NOMBRES || '',
+      NOM_PRI_APELLIDO: result.NOM_PRI_APELLIDO || '',
+      NOM_SEC_UBICACION: result.NOM_SEC_UBICACION || '',
+      NOM_DEP_UBICACION: result.NOM_DEP_UBICACION || '',
+      NOM_EST_PLANTA: result.NOM_EST_PLANTA || ''
     };
   }
 }

@@ -58,11 +58,11 @@ let UsuariosService = UsuariosService_1 = class UsuariosService {
         try {
             const query = `
         SELECT f.NUM_DOCUMENTO, f.NOM_NOMBRES, f.NOM_PRI_APELLIDO, f.NOM_SEG_APELLIDO,
-               f.COD_CARGO, f.NOM_CARGO, f.COD_DEP_UBICACION, f.NOM_DEP_UBICACION, NOM_EST_PLANTA, 
-               f.COD_SEC_UBICACION, f.NOM_SEC_UBICACION, s.NOM_REGI , S.COD_REGI
+               f.COD_CARGO, f.NOM_CARGO, f.COD_DEP_UBICACION, f.NOM_DEP_UBICACION, f.NOM_EST_PLANTA, 
+               f.COD_SEC_UBICACION, f.NOM_SEC_UBICACION, s.NOM_REGI, s.COD_REGI
         FROM kctinter.datos_funcionario f
         LEFT JOIN kctinter.datos_seccionales s ON f.COD_SEC_UBICACION = s.COD_SECC
-        WHERE f.NUM_DOCUMENTO = :numDocumento AND f.COD_EST_PLANTA = 'A'
+        WHERE f.NUM_DOCUMENTO = :1 AND f.COD_EST_PLANTA = 'A'
       `;
             const result = await this.usuarioRepository.query(query, [numDocumento]);
             if (result.length === 0) {
@@ -85,8 +85,8 @@ let UsuariosService = UsuariosService_1 = class UsuariosService {
         try {
             const query = `
         SELECT f.NUM_DOCUMENTO, f.NOM_NOMBRES, f.NOM_PRI_APELLIDO, f.NOM_SEG_APELLIDO,
-               f.COD_CARGO, f.NOM_CARGO, f.COD_DEP_UBICACION, f.NOM_DEP_UBICACION, NOM_EST_PLANTA ,
-               f.COD_SEC_UBICACION, f.NOM_SEC_UBICACION, s.NOM_REGI, COD_REGI
+               f.COD_CARGO, f.NOM_CARGO, f.COD_DEP_UBICACION, f.NOM_DEP_UBICACION, f.NOM_EST_PLANTA,
+               f.COD_SEC_UBICACION, f.NOM_SEC_UBICACION, s.NOM_REGI, s.COD_REGI
         FROM kctinter.datos_funcionario f
         LEFT JOIN kctinter.datos_seccionales s ON f.COD_SEC_UBICACION = s.COD_SECC
         WHERE LOWER(f.NOM_NOMBRES) LIKE LOWER(:nombres)
@@ -101,7 +101,7 @@ let UsuariosService = UsuariosService_1 = class UsuariosService {
             if (result.length === 0) {
                 throw new common_1.NotFoundException("No existe funcionario con esos criterios de búsqueda");
             }
-            return result;
+            return result[0];
         }
         catch (error) {
             this.logger.error(`Error al buscar por nombre: ${error.message}`);
