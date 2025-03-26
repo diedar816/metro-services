@@ -11,5 +11,7 @@ export declare class InfoUsuariosDto {
     NOM_SEC_UBICACION: string;
     NOM_REGI: string;
     COD_REGI: string;
+    COD_SEC_PLANTA: string;
+    NOM_SEC_PLANTA: string;
     NOM_EST_PLANTA: string;
 }
