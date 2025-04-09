@@ -26,6 +26,7 @@ let ApiKeyGuard = class ApiKeyGuard {
             ViaticosController: process.env.API_KEY_VIATICOS,
             UsuariosController: process.env.API_KEY_KACTUS,
             LdapController: process.env.API_KEY_LDAP,
+            AusentismoController: process.env.API_KEY_AUSENTISMO,
         };
         const controllerName = context.getClass().name;
         if (!apiKey || apiKey !== validApiKeys[controllerName]) {

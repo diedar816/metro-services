@@ -86,4 +86,47 @@ deploy test oc:
     - version tag
   needs: ["version tag", "build image test"]
 
+# Construccion imagen produccion
+build image prod:
+  stage: images
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  script:
+    - TAG=$(cat $CI_PROJECT_DIR/tag.txt)
+    - cd $DOCKER_DIR/
+    - rm .env
+    - cp .env_prod .env
+    - mkdir -p /kaniko/.docker
+    - mv $CI_PROJECT_DIR/cas/ca_os_prod.crt /kaniko/ssl/certs/additional-ca-cert-bundle.crt
+    - echo "{\"auths\":{\"$OPENSHIFT_REPOSITORY_SERVER_PROD\":{\"username\":\"$OPENSHIFT_USER_PROD\",\"password\":\"$OPENSHIFT_TOKEN_PROD\"}}}" > /kaniko/.docker/config.json
+    - /kaniko/executor --context $CI_PROJECT_DIR/$DOCKER_DIR/ --dockerfile $CI_PROJECT_DIR/$DOCKER_DIR/Dockerfile --destination $OPENSHIFT_REPOSITORY_IMAGE_PROD:$TAG
+    - echo "Construida imagen de produccion con TAG " $TAG
+  dependencies:
+    - certifications
+    - version tag
+  only:
+    - MetroNest
+  needs: ["version tag", "certifications"]
+
+#deploy produccion
+deploy prod oc:
+  stage: deploy
+  image:
+    name: widerin/openshift-cli
+  script:
+    - TAG=$(cat $CI_PROJECT_DIR/tag.txt)
+    - oc login --token="$OPENSHIFT_TOKEN_PROD" --server=$OPENSHIFT_SERVER_PROD --insecure-skip-tls-verify=true
+    - sed -i "s/_._._._._/"$TAG"/g" deploy-prod.yml
+    - oc apply -f deploy-prod.yml
+    - oc apply -f service_oc_prod.yml
+    - oc apply -f route_oc_prod.yml
+    - echo "Desplegado en produccion con TAG " $TAG
+  only:
+    - MetroNest
+  dependencies:
+    - version tag
+  needs: ["version tag", "build image prod"]
+  when: manual
+
 

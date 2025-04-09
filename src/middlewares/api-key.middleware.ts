@@ -10,6 +10,7 @@ export class ApiKeyMiddleware implements NestMiddleware {
       viaticos: process.env.API_KEY_VIATICOS,
       kactus: process.env.API_KEY_KACTUS,
       ldap: process.env.API_KEY_LDAP,
+      ausentismo: process.env.API_KEY_AUSENTISMO,
     };
 
     if (!apiKey || !Object.values(validApiKeys).includes(apiKey as string)) {

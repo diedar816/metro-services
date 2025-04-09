@@ -1,0 +1,17 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: metro-nest
+  namespace: metro
+  labels:
+    app: metro-nest
+spec:
+  host: metro-nest.apps.prod.ocp.fiscalia.col
+  path: /
+  to:
+    kind: Service
+    name: metro-nest
+    weight: 100
+  port:
+    targetPort: 3007
+  wildcardPolicy: None

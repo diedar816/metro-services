@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: metro-nest
+  labels:
+    app: metro-nest
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: metro-nest
+  template:
+    metadata:
+      labels:
+        app: metro-nest
+    spec:
+      containers:
+      - name: metro-nest
+        image: image-registry.openshift-image-registry.svc:5000/metro/metro-nest:_._._._._
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: DB_HOST
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_HOST
+        - name: DB_PORT
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_PORT
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_USER
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_PASSWORD
+        - name: DB_SERVICE_NAME
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_SERVICE_NAME
+        - name: DB_SCHEMA
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_SCHEMA
+        - name: POOL_MIN
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: POOL_MIN
+        - name: POOL_MAX
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: POOL_MAX
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: JWT_SECRET
+        - name: API_KEY_SATELITE
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: API_KEY_SATELITE
+        - name: API_KEY_VIATICOS
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: API_KEY_VIATICOS
+        - name: API_KEY_KACTUS
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: API_KEY_KACTUS
+        - name: PORT
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: PORT
