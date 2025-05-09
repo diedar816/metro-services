@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-return */
 import {
   Controller,
   Get,
@@ -44,12 +46,13 @@ export class AusentismoController {
     const ausentismo = await this.usuariosService.searchAusentismo(
       numDocumento,
       fechaInicio,
-      fechaFinal
+      fechaFinal,
     );
 
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     if (ausentismo.length === 0) {
       throw new NotFoundException(
-        "No existe ausentismo del funcionario en el rango de fechas especificado"
+        "No existe ausentismo del funcionario en el rango de fechas especificado",
       );
     }
 

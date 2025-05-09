@@ -42,4 +42,8 @@ __decorate([
     (0, swagger_1.ApiProperty)({ example: "Licencia Médica" }),
     __metadata("design:type", String)
 ], AusentismoDto.prototype, "NOM_AUSENTISMO", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: "005", description: "Código de la licencia" }),
+    __metadata("design:type", String)
+], AusentismoDto.prototype, "COD_LICENCIA", void 0);
 //# sourceMappingURL=ausentismo.dto.js.map

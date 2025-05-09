@@ -6,4 +6,5 @@ export declare class AusentismoDto {
     FEC_INICIAL: string;
     FEC_FINAL: string;
     NOM_AUSENTISMO: string;
+    COD_LICENCIA: string;
 }

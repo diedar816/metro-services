@@ -21,4 +21,7 @@ export class AusentismoDto {
 
   @ApiProperty({ example: "Licencia Médica" })
   NOM_AUSENTISMO: string;
+
+  @ApiProperty({ example: "005", description: "Código de la licencia" })
+  COD_LICENCIA: string; // Corregido de COD_LICE a COD_LICENCIA
 }

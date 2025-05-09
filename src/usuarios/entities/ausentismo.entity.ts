@@ -13,4 +13,7 @@ export class Ausentismo {
   fechaFinal: Date;
   @Column({ name: "NOM_LICENCIA" })
   nomAusentismo: string;
+  
+  @Column({ name: "COD_LICENCIA" }) // Corregido de COD_LICE a COD_LICENCIA
+  codLicencia: string; // Corregido de codLice a codLicencia
 }
