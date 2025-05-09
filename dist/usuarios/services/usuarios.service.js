@@ -176,7 +176,25 @@ let UsuariosService = UsuariosService_1 = class UsuariosService {
             if (result.length === 0) {
                 throw new common_1.NotFoundException("No se encontraron registros de ausentismo para el rango de fechas especificado");
             }
-            return result;
+            const formattedResult = result.map(item => {
+                const formatDate = (dateString) => {
+                    if (!dateString)
+                        return null;
+                    const date = new Date(dateString);
+                    const day = String(date.getDate()).padStart(2, '0');
+                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                    const year = date.getFullYear();
+                    return `${day}/${month}/${year}`;
+                };
+                return {
+                    ...item,
+                    FEC_NOVEDAD: formatDate(item.FEC_NOVEDAD),
+                    FEC_REGISTRO: formatDate(item.FEC_REGISTRO),
+                    FEC_INICIAL: formatDate(item.FEC_INICIAL),
+                    FEC_FINAL: formatDate(item.FEC_FINAL),
+                };
+            });
+            return formattedResult;
         }
         catch (error) {
             this.logger.error(`Error al buscar ausentismo: ${error.message}`);

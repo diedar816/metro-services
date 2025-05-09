@@ -11,5 +11,5 @@ export declare class UsuariosService {
     searchByName(nombres: string, primerApellido: string, segundoApellido?: string): Promise<any>;
     searchAbsense(numDocumento: string): Promise<any>;
     searchFull(numDocumento?: string, nombres?: string, primerApellido?: string, segundoApellido?: string): Promise<any>;
-    searchAusentismo(numDocumento: string, fechaInicio: string, fechaFinal: string): Promise<any>;
+    searchAusentismo(numDocumento: string, fechaInicio: string, fechaFinal: string): Promise<any[]>;
 }

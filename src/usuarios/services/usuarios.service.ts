@@ -106,7 +106,7 @@ export class UsuariosService {
         throw new NotFoundException("No existe funcionario con esos criterios de búsqueda");
       }
 
-      return result[0]; // Return only the first result to match searchByDocument behavior
+      return result[0]; 
     } catch (error) {
       this.logger.error(`Error al buscar por nombre: ${error.message}`);
       if (error instanceof NotFoundException) {
@@ -198,7 +198,7 @@ export class UsuariosService {
     `;
 
     try {
-      const result = await this.ausentismoRepository.query(query, [
+      const result: any[] = await this.ausentismoRepository.query(query, [
         numDocumento,
         fechaInicio,
         fechaFinal,
@@ -210,7 +210,27 @@ export class UsuariosService {
         );
       }
 
-      return result;
+      // Formatear las fechas a DD/MM/YYYY Jeisson
+      const formattedResult = result.map(item => {
+        const formatDate = (dateString: string | null): string | null => {
+          if (!dateString) return null;
+          const date = new Date(dateString);
+          const day = String(date.getDate()).padStart(2, '0');
+          const month = String(date.getMonth() + 1).padStart(2, '0'); // Los meses son 0-indexados
+          const year = date.getFullYear();
+          return `${day}/${month}/${year}`;
+        };
+
+        return {
+          ...item,
+          FEC_NOVEDAD: formatDate(item.FEC_NOVEDAD),
+          FEC_REGISTRO: formatDate(item.FEC_REGISTRO),
+          FEC_INICIAL: formatDate(item.FEC_INICIAL),
+          FEC_FINAL: formatDate(item.FEC_FINAL),
+        };
+      });
+
+      return formattedResult;
     } catch (error) {
       this.logger.error(`Error al buscar ausentismo: ${error.message}`);
       if (error instanceof NotFoundException) {

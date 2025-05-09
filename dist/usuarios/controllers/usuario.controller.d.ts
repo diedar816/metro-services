@@ -6,5 +6,5 @@ export declare class UsuariosController {
     searchByDocument(numDocumento: string): Promise<any>;
     searchByName(nombres: string, primerApellido: string, segundoApellido?: string): Promise<any>;
     searchFull(numDocumento?: string, nombres?: string, primerApellido?: string, segundoApellido?: string): Promise<any>;
-    searchAusentismo(numDocumento: string, fechaInicio: string, fechaFinal: string): Promise<any>;
+    searchAusentismo(numDocumento: string, fechaInicio: string, fechaFinal: string): Promise<any[]>;
 }
