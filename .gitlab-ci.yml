@@ -87,7 +87,7 @@ deploy test oc:
   needs: ["version tag", "build image test"]
 
 # Construccion imagen produccion
-build image prod:
+build image prod: # O el nombre real de tu job de construcción para producción
   stage: images
   image:
     name: gcr.io/kaniko-project/executor:debug
@@ -106,7 +106,7 @@ build image prod:
     - certifications
     - version tag
   only:
-    - MetroNest
+    - main 
   needs: ["version tag", "certifications"]
 
 #deploy produccion
@@ -123,7 +123,7 @@ deploy prod oc:
     - oc apply -f route_oc_prod.yml
     - echo "Desplegado en produccion con TAG " $TAG
   only:
-    - MetroNest
+    - main
   dependencies:
     - version tag
   needs: ["version tag", "build image prod"]
