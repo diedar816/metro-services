@@ -36,8 +36,13 @@ __decorate([
 ], Ausentismo.prototype, "nomAusentismo", void 0);
 __decorate([
     (0, typeorm_1.Column)({ name: "COD_LICENCIA" }),
+    (0, typeorm_1.Column)({ name: "COD_SUB_GRUPO" }),
     __metadata("design:type", String)
-], Ausentismo.prototype, "codLicencia", void 0);
+], Ausentismo.prototype, "codSubGrupo", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ name: "NOM_SUB_GRUPO" }),
+    __metadata("design:type", String)
+], Ausentismo.prototype, "nomSubGrupo", void 0);
 exports.Ausentismo = Ausentismo = __decorate([
     (0, typeorm_1.Entity)({ name: "DATOS_AUSENTISMO", schema: process.env.DB_SCHEMA })
 ], Ausentismo);

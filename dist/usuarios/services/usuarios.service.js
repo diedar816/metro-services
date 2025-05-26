@@ -157,7 +157,7 @@ let UsuariosService = UsuariosService_1 = class UsuariosService {
             throw new common_1.NotFoundException("El formato de fecha debe ser DD/MM/YYYY");
         }
         const query = `
-      SELECT NRO_CEDULA, NRO_NOVEDAD, FEC_NOVEDAD, FEC_REGISTRO, FEC_INICIAL, FEC_FINAL, NOM_LICENCIA, COD_LICENCIA
+      SELECT NRO_CEDULA, NRO_NOVEDAD, FEC_NOVEDAD, FEC_REGISTRO, FEC_INICIAL, FEC_FINAL, NOM_LICENCIA, COD_LICENCIA, COD_SUB_GRUPO, NOM_SUB_GRUPO
       FROM kctinter.datos_ausentismos
       WHERE NRO_CEDULA = :1
         AND NOT (
