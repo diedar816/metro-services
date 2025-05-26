@@ -10,7 +10,8 @@
     "start": "node ./bin/www ",
     "dev":   "nodemon ./bin/www",
     "test": "jest",
-    "lint": "eslint --ext .js ./"
+    "lint": "eslint --ext .js ./",
+    "build": "nest build"
   },
   "keywords": [],
   "author": "",
