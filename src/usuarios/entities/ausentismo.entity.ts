@@ -15,5 +15,10 @@ export class Ausentismo {
   nomAusentismo: string;
   
   @Column({ name: "COD_LICENCIA" }) // Corregido de COD_LICE a COD_LICENCIA
+  @Column({ name: "COD_SUB_GRUPO" })
+  codSubGrupo: string;
+
+  @Column({ name: "NOM_SUB_GRUPO" })
+  nomSubGrupo: string;
   codLicencia: string; // Corregido de codLice a codLicencia
 }

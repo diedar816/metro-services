@@ -46,4 +46,12 @@ __decorate([
     (0, swagger_1.ApiProperty)({ example: "005", description: "Código de la licencia" }),
     __metadata("design:type", String)
 ], AusentismoDto.prototype, "COD_LICENCIA", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: "001", description: "Código del subgrupo" }),
+    __metadata("design:type", String)
+], AusentismoDto.prototype, "COD_SUB_GRUPO", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: "Subgrupo Ejemplo", description: "Nombre del subgrupo" }),
+    __metadata("design:type", String)
+], AusentismoDto.prototype, "NOM_SUB_GRUPO", void 0);
 //# sourceMappingURL=ausentismo.dto.js.map

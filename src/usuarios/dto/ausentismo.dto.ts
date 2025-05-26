@@ -23,5 +23,11 @@ export class AusentismoDto {
   NOM_AUSENTISMO: string;
 
   @ApiProperty({ example: "005", description: "Código de la licencia" })
-  COD_LICENCIA: string; // Corregido de COD_LICE a COD_LICENCIA
+  COD_LICENCIA: string; 
+
+  @ApiProperty({ example: "001", description: "Código del subgrupo" })
+  COD_SUB_GRUPO: string;
+
+  @ApiProperty({ example: "Subgrupo Ejemplo", description: "Nombre del subgrupo" })
+  NOM_SUB_GRUPO: string;
 }

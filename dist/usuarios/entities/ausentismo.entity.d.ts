@@ -4,5 +4,7 @@ export declare class Ausentismo {
     fechaInicial: Date;
     fechaFinal: Date;
     nomAusentismo: string;
+    codSubGrupo: string;
+    nomSubGrupo: string;
     codLicencia: string;
 }
