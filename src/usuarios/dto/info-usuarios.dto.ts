@@ -46,6 +46,9 @@ export class InfoUsuariosDto {
   
   @ApiProperty({ example: 'ACTIVO' })
   NOM_EST_PLANTA: string;
+  
 
+  @ApiProperty({ example: 'usuario@ejemplo.com' })
+  NOM_CORREO: string;
   
 }

@@ -16,4 +16,7 @@ export class Usuario {
 
   @Column({ name: 'COD_SEC_UBICACION' })
   codSecUbicacion: string;
+
+  @Column({ name: 'NOM_CORREO' })
+  nomCorreo: string;
 }
