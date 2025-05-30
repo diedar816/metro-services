@@ -30,4 +30,7 @@ export class AusentismoDto {
 
   @ApiProperty({ example: "Subgrupo Ejemplo", description: "Nombre del subgrupo" })
   NOM_SUB_GRUPO: string;
+
+  @ApiProperty({ example: "CORREO", description: "CORREO" })
+  NOM_CORREO: string;
 }

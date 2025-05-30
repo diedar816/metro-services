@@ -13,6 +13,9 @@ export class UsuarioDto {
   @ApiProperty({ description: 'Segundo apellido del usuario', required: false })
   segundoApellido?: string;
 
+  @ApiProperty({ description: 'Correo electrónico del usuario' })
+  nomCorreo: string;
+
   // @ApiProperty({ description: 'Código de la ubicación seccional' })
   // codSecUbicacion: string;
 
