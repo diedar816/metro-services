@@ -25,7 +25,7 @@ export class UsuariosService {
     try {
       const query = `
         SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO, NOM_CORREO,
-               COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION, NOM_CORREO , NOM_EST_PLANTA , 
+               COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION, NOM_CORREO , NOM_EST_PLANTA
         FROM kctinter.datos_funcionario
         WHERE NOM_CORREO = :email AND COD_EST_PLANTA = 'A'
       `;
@@ -54,8 +54,8 @@ export class UsuariosService {
 
     try {
       const query = `
-        SELECT f.NUM_DOCUMENTO, f.NOM_NOMBRES, f.NOM_PRI_APELLIDO, f.NOM_SEG_APELLIDO, f.NOM_CORREO,
-               f.COD_CARGO, f.NOM_CARGO, f.COD_DEP_UBICACION, f.NOM_DEP_UBICACION, f.NOM_EST_PLANTA,f.COD_SEC_PLANTA, f.NOM_SEC_PLANTA, 
+        SELECT f.NUM_DOCUMENTO, f.NOM_NOMBRES, f.NOM_PRI_APELLIDO, f.NOM_SEG_APELLIDO, 
+               f.COD_CARGO, f.NOM_CARGO, f.COD_DEP_UBICACION, f.NOM_DEP_UBICACION,f.NOM_CORREO, f.NOM_EST_PLANTA,f.COD_SEC_PLANTA, f.NOM_SEC_PLANTA, 
                f.COD_SEC_UBICACION, f.NOM_SEC_UBICACION, s.NOM_REGI, s.COD_REGI 
         FROM kctinter.datos_funcionario f
         LEFT JOIN kctinter.datos_seccionales s ON f.COD_SEC_UBICACION = s.COD_SECC
@@ -86,8 +86,8 @@ export class UsuariosService {
 
     try {
       const query = `
-        SELECT f.NUM_DOCUMENTO, f.NOM_NOMBRES, f.NOM_PRI_APELLIDO, f.NOM_SEG_APELLIDO, f.NOM_CORREO,
-               f.COD_CARGO, f.NOM_CARGO, f.COD_DEP_UBICACION, f.NOM_DEP_UBICACION, f.NOM_EST_PLANTA,f.COD_SEC_PLANTA, f.NOM_SEC_PLANTA,
+        SELECT f.NUM_DOCUMENTO, f.NOM_NOMBRES, f.NOM_PRI_APELLIDO, f.NOM_SEG_APELLIDO,
+               f.COD_CARGO, f.NOM_CARGO, f.COD_DEP_UBICACION, f.NOM_DEP_UBICACION,  f.NOM_CORREO, f.NOM_EST_PLANTA,f.COD_SEC_PLANTA, f.NOM_SEC_PLANTA,
                f.COD_SEC_UBICACION, f.NOM_SEC_UBICACION, s.NOM_REGI, s.COD_REGI
         FROM kctinter.datos_funcionario f
         LEFT JOIN kctinter.datos_seccionales s ON f.COD_SEC_UBICACION = s.COD_SECC
@@ -185,8 +185,8 @@ export class UsuariosService {
       );
     }
 
-    const query = `
-      SELECT NRO_CEDULA, NRO_NOVEDAD, FEC_NOVEDAD, FEC_REGISTRO, FEC_INICIAL, FEC_FINAL, NOM_LICENCIA, COD_LICENCIA, COD_SUB_GRUPO, NOM_SUB_GRUPO ,NOM_CORREO,
+     const query = `
+      SELECT NRO_CEDULA, NRO_NOVEDAD, FEC_NOVEDAD, FEC_REGISTRO, FEC_INICIAL, FEC_FINAL, NOM_LICENCIA, COD_LICENCIA, COD_SUB_GRUPO, NOM_SUB_GRUPO
       FROM kctinter.datos_ausentismos
       WHERE NRO_CEDULA = :1
         AND NOT (

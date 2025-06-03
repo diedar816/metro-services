@@ -71,11 +71,12 @@ export class ViaticosController {
       segundoApellido,
     );
 
-    return {
-      NUM_DOCUMENTO: result.NUM_DOCUMENTO,
-      NOM_NOMBRES: result.NOM_NOMBRES,
-      NOM_PRI_APELLIDO: result.NOM_PRI_APELLIDO
-    };
+       return this.usuariosService.searchFull(
+      numDocumento,
+      nombres,
+      primerApellido,
+      segundoApellido
+    );
   }
 
   @Get("/searchAusentismo")
