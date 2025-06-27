@@ -20,68 +20,32 @@ spec:
         imagePullPolicy: IfNotPresent
         env:
         - name: DB_HOST
-          valueFrom:
-            secretKeyRef:
-              name: metro-nest-secrets
-              key: DB_HOST
+          value: "10.1.1.182"
         - name: DB_PORT
-          valueFrom:
-            secretKeyRef:
-              name: metro-nest-secrets
-              key: DB_PORT
-        # Agrega entradas similares para todas las demás variables (DB_USER, DB_PASSWORD, etc.)
+          value: "1521"
         - name: DB_USER
-          valueFrom:
-            secretKeyRef:
-              name: metro-nest-secrets
-              key: DB_USER
+          value: "KACTUS"
         - name: DB_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: metro-nest-secrets
-              key: DB_PASSWORD
+          value: "SISTEM20"
         - name: DB_SERVICE_NAME
-          valueFrom:
-            secretKeyRef:
-              name: metro-nest-secrets
-              key: DB_SERVICE_NAME
+          value: "kactuspru1"
         - name: DB_SCHEMA
-          valueFrom:
-            secretKeyRef:
-              name: metro-nest-secrets
-              key: DB_SCHEMA
+          value: "Local"
         - name: POOL_MIN
-          valueFrom:
-            secretKeyRef:
-              name: metro-nest-secrets
-              key: POOL_MIN
+          value: "3"
         - name: POOL_MAX
-          valueFrom:
-            secretKeyRef:
-              name: metro-nest-secrets
-              key: POOL_MAX
+          value: "10"
         - name: JWT_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: metro-nest-secrets
-              key: JWT_SECRET
+          value: "supersecreto123"
         - name: API_KEY_SATELITE
-          valueFrom:
-            secretKeyRef:
-              name: metro-nest-secrets
-              key: API_KEY_SATELITE
+          value: "satelite-123"
         - name: API_KEY_VIATICOS
-          valueFrom:
-            secretKeyRef:
-              name: metro-nest-secrets
-              key: API_KEY_VIATICOS
+          value: "viaticos-123"
         - name: API_KEY_KACTUS
-          valueFrom:
-            secretKeyRef:
-              name: metro-nest-secrets
-              key: API_KEY_KACTUS
+          value: "kactus-123"
+        - name: API_KEY_LDAP
+          value: "ldap-123"
+        - name: API_KEY_AUSENTISMO
+          value: "ausentismo-123"
         - name: PORT
-          valueFrom:
-            secretKeyRef:
-              name: metro-nest-secrets
-              key: PORT
+          value: "3008"
