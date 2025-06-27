@@ -1,132 +1,87 @@
-stages:
-  - previus
-  - images
-  - deploy
-
-variables:
-   DOCKER_DIR: "."
-   OPENSHIFT_REPOSITORY_IMAGE_DEV: "$OPENSHIFT_REPOSITORY_SERVER_DEV/metro/metro-nest"
-   OPENSHIFT_REPOSITORY_IMAGE_PROD: "$OPENSHIFT_REPOSITORY_SERVER_PROD/metro/metro-nest"
-   NAME_IMAGE: MetroNest
-
-before_script:
- - echo 'Start Jon to CI/CD metro'
- 
-after_script:
- - echo 'Job finished'
-
-# obtener valor de tag para vesionaminto
-version tag:
- stage: previus
- only:
- - MetroNest
- script:
- - date +%y.%m.%d.%H.%M > tag.txt
- - echo "Version:" 
- - cat tag.txt
- artifacts:
-   paths:
-   - $CI_PROJECT_DIR/tag.txt
-   expire_in: 1 day
-
-# obtener certificados de open shift
-certifications:
-  stage: previus
-  image: emberstack/openssl
-  only:
-   - MetroNest
-  script:
-   - mkdir $CI_PROJECT_DIR/cas
-   - echo | openssl s_client -connect $OPENSHIFT_REPOSITORY_SERVER_DEV 2>/dev/null | openssl x509 > $CI_PROJECT_DIR/cas/ca_os_dev.crt
-   - echo | openssl s_client -connect $OPENSHIFT_REPOSITORY_SERVER_PROD 2>/dev/null | openssl x509 > $CI_PROJECT_DIR/cas/ca_os_prod.crt
-  artifacts:
-    paths:
-    - $CI_PROJECT_DIR/cas
-    expire_in: 1 hour
-    
-# Construccion imagen test
-build image test:
-  stage: images
-  image:
-    name: gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
-  script:
-    - TAG=$(cat $CI_PROJECT_DIR/tag.txt)
-    - cd $DOCKER_DIR/
-    - rm .env
-    - cp .env_qa .env
-    - mkdir -p /kaniko/.docker
-    - mv $CI_PROJECT_DIR/cas/ca_os_dev.crt /kaniko/ssl/certs/additional-ca-cert-bundle.crt
-    - echo "{\"auths\":{\"$OPENSHIFT_REPOSITORY_SERVER_DEV\":{\"username\":\"$OPENSHIFT_USER_DEV\",\"password\":\"$OPENSHIFT_TOKEN_DEV\"}}}" > /kaniko/.docker/config.json
-    - /kaniko/executor --context $CI_PROJECT_DIR/$DOCKER_DIR/ --dockerfile $CI_PROJECT_DIR/$DOCKER_DIR/Dockerfile --destination $OPENSHIFT_REPOSITORY_IMAGE_DEV:$TAG
-    - echo "Construida imagen de pruebas con TAG " $TAG
-  dependencies:
-    - certifications
-    - version tag
-  only:
-    - MetroNest
-  needs: ["version tag", "certifications"]
-
-#deploy test
-deploy test oc:
-  stage: deploy
-  image:
-    name: widerin/openshift-cli
-  script:
-    - TAG=$(cat $CI_PROJECT_DIR/tag.txt)
-    - oc login --token="$OPENSHIFT_TOKEN_DEV" --server=$OPENSHIFT_SERVER_DEV --insecure-skip-tls-verify=true
-    - sed -i "s/_._._._._/"$TAG"/g" deploy-dev.yml
-    - oc apply -f deploy-dev.yml
-    - oc apply -f service_oc_dev.yml
-    - oc apply -f route_oc_dev.yml
-    - echo "Desplegado en pruebas con TAG " $TAG
-  only:
-    - MetroNest
-  dependencies:
-    - version tag
-  needs: ["version tag", "build image test"]
-
-# Construccion imagen produccion
-build image prod: # O el nombre real de tu job de construcción para producción
-  stage: images
-  image:
-    name: gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
-  script:
-    - TAG=$(cat $CI_PROJECT_DIR/tag.txt)
-    - cd $DOCKER_DIR/
-    - rm .env
-    - cp .env_prod .env
-    - mkdir -p /kaniko/.docker
-    - mv $CI_PROJECT_DIR/cas/ca_os_prod.crt /kaniko/ssl/certs/additional-ca-cert-bundle.crt
-    - echo "{\"auths\":{\"$OPENSHIFT_REPOSITORY_SERVER_PROD\":{\"username\":\"$OPENSHIFT_USER_PROD\",\"password\":\"$OPENSHIFT_TOKEN_PROD\"}}}" > /kaniko/.docker/config.json
-    - /kaniko/executor --context $CI_PROJECT_DIR/$DOCKER_DIR/ --dockerfile $CI_PROJECT_DIR/$DOCKER_DIR/Dockerfile --destination $OPENSHIFT_REPOSITORY_IMAGE_PROD:$TAG
-    - echo "Construida imagen de produccion con TAG " $TAG
-  dependencies:
-    - certifications
-    - version tag
-  only:
-    - main 
-  needs: ["version tag", "certifications"]
-
-#deploy produccion
-deploy prod oc:
-  stage: deploy
-  image:
-    name: widerin/openshift-cli
-  script:
-    - TAG=$(cat $CI_PROJECT_DIR/tag.txt)
-    - oc login --token="$OPENSHIFT_TOKEN_PROD" --server=$OPENSHIFT_SERVER_PROD --insecure-skip-tls-verify=true
-    - sed -i "s/_._._._._/"$TAG"/g" deploy-prod.yml
-    - oc apply -f deploy-prod.yml
-    - oc apply -f service_oc_prod.yml
-    - oc apply -f route_oc_prod.yml
-    - echo "Desplegado en produccion con TAG " $TAG
-  only:
-    - main
-  dependencies:
-    - version tag
-  needs: ["version tag", "build image prod"]
-  when: manual
-
-
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: metro-nest
+  labels:
+    app: metro-nest
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: metro-nest
+  template:
+    metadata:
+      labels:
+        app: metro-nest
+    spec:
+      containers:
+      - name: metro-nest
+        image: image-registry.openshift-image-registry.svc:5000/metro/metro-nest:_._._._._
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: DB_HOST
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_HOST
+        - name: DB_PORT
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_PORT
+        # Agrega entradas similares para todas las demás variables (DB_USER, DB_PASSWORD, etc.)
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_USER
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_PASSWORD
+        - name: DB_SERVICE_NAME
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_SERVICE_NAME
+        - name: DB_SCHEMA
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_SCHEMA
+        - name: POOL_MIN
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: POOL_MIN
+        - name: POOL_MAX
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: POOL_MAX
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: JWT_SECRET
+        - name: API_KEY_SATELITE
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: API_KEY_SATELITE
+        - name: API_KEY_VIATICOS
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: API_KEY_VIATICOS
+        - name: API_KEY_KACTUS
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: API_KEY_KACTUS
+        - name: PORT
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: PORT
