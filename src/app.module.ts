@@ -10,6 +10,7 @@ import { ApiKeyMiddleware } from "./middlewares/api-key.middleware";
 import { ConfigModule } from "@nestjs/config";
 import { AusentismoController } from "./usuarios/controllers/ausentismo.controller";
 import { LdapController } from "./usuarios/controllers/ldap.controller";
+import { EmailsModule } from './emails/emails.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { LdapController } from "./usuarios/controllers/ldap.controller";
     TypeOrmModule.forRoot(typeOrmConfig),
     UsuariosModule,
     SeccionalesModule,
+    EmailsModule,
   ],
   controllers: [
     UsuariosController,
