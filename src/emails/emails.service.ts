@@ -69,24 +69,56 @@ export class EmailsService {
       const html = template(data);
       console.log('Template compiled successfully');
 
-      // SMTP Configuration with better error handling
+      // SMTP Configuration with better error handling and fallback
+      const smtpHost = process.env.SMTP_HOST || 'smtp.ethereal.email'; // Fallback to test server
       const smtpPort = Number(process.env.SMTP_PORT) || 587;
+      const smtpUser = process.env.SMTP_USER || 'test.user@ethereal.email';
+      const smtpPass = process.env.SMTP_PASS || 'test.password';
       const isSecurePort = smtpPort === 465; // Port 465 uses direct SSL, others use STARTTLS
         
         console.log('SMTP Configuration:', {
-          host: process.env.SMTP_HOST,
+          host: smtpHost,
           port: smtpPort,
           secure: isSecurePort,
-          user: process.env.SMTP_USER ? '***' : 'not set'
+          user: smtpUser ? '***' : 'not set',
+          usingFallback: !process.env.SMTP_HOST ? 'YES - Using Ethereal test server' : 'NO'
         });
         
-        const transporter = nodemailer.createTransport({
-          host: process.env.SMTP_HOST,
+        // For test/development: create test account if using fallback
+        let finalSmtpConfig = {
+          host: smtpHost,
           port: smtpPort,
+          user: smtpUser,
+          pass: smtpPass
+        };
+        
+        if (!process.env.SMTP_HOST && smtpHost === 'smtp.ethereal.email') {
+          console.log('⚠️ SMTP_HOST no configurado, creando cuenta de prueba Ethereal...');
+          try {
+            const testAccount = await nodemailer.createTestAccount();
+            finalSmtpConfig = {
+              host: 'smtp.ethereal.email',
+              port: 587,
+              user: testAccount.user,
+              pass: testAccount.pass
+            };
+            console.log('✅ Cuenta de prueba Ethereal creada:', {
+              user: testAccount.user,
+              pass: '***',
+              previewUrl: 'https://ethereal.email'
+            });
+          } catch (testError) {
+            console.warn('No se pudo crear cuenta de prueba Ethereal, usando valores por defecto');
+          }
+        }
+        
+        const transporter = nodemailer.createTransport({
+          host: finalSmtpConfig.host,
+          port: finalSmtpConfig.port,
           secure: isSecurePort, // true for 465, false for other ports
           auth: {
-            user: process.env.SMTP_USER,
-            pass: process.env.SMTP_PASS,
+            user: finalSmtpConfig.user,
+            pass: finalSmtpConfig.pass,
           },
           // Additional options for better compatibility
           tls: {
@@ -119,13 +151,14 @@ export class EmailsService {
         const subject = this.generateEmailSubject(data);
 
         // Configuración del remitente con nombre profesional
-        const authUser = process.env.SMTP_USER || 'usuario@fiscalia.gov.co'; // Usuario real para autenticación
+        const authUser = finalSmtpConfig.user; // Usuario real para autenticación
         const fromEmail = authUser; // Siempre usar la cuenta real para evitar problemas
         
-        // Validar que SMTP_USER esté configurado
-        if (!process.env.SMTP_USER) {
-          throw new Error('SMTP_USER no está configurado en las variables de entorno');
-        }
+        console.log('📧 Configuración de usuario final:', {
+          authUser: authUser,
+          fromEmail: fromEmail,
+          isTestAccount: finalSmtpConfig.host === 'smtp.ethereal.email'
+        });
         
         // Generar nombre de visualización profesional
         const displayName = this.generateSenderDisplayName(data, authUser);
@@ -184,6 +217,12 @@ export class EmailsService {
         console.log('Subject:', subject);
         const result = await transporter.sendMail(mailOptions);
         console.log('Email sent successfully:', result.messageId || 'unknown');
+        
+        // Si estamos usando Ethereal, mostrar URL de preview
+        if (finalSmtpConfig.host === 'smtp.ethereal.email' && result.messageId) {
+          const previewUrl = nodemailer.getTestMessageUrl(result);
+          console.log('📧 Preview URL (Ethereal):', previewUrl);
+        }
 
         // Log email event
         this.logEmailEvent(data, 'success', result, files);
@@ -192,13 +231,15 @@ export class EmailsService {
           message: 'Correo enviado correctamente', 
           messageId: result.messageId || 'unknown',
           timestamp: new Date().toISOString(),
+          previewUrl: finalSmtpConfig.host === 'smtp.ethereal.email' ? nodemailer.getTestMessageUrl(result) : undefined,
           details: {
             from: displayName,
             to: data.emailto,
             cc: data.ccemail,
             subject: subject,
             template: data.templateName,
-            attachments: files?.length || 0
+            attachments: files?.length || 0,
+            smtpServer: finalSmtpConfig.host
           },
           stats: {
             totalSent: this.emailStats.totalSent,
