@@ -43,7 +43,22 @@ export class EmailsService {
       // Verificar que la plantilla existe
       if (!existsSync(templatePath)) {
         console.error('Template file does not exist:', templatePath);
-        throw new Error(`Plantilla "${data.templateName}" no encontrada. Verifique que existe el archivo: ${templatePath}`);
+        
+        // Verificar plantillas disponibles
+        const templatesDir = join(process.cwd(), 'src', 'emails', 'templates');
+        const availableTemplates: string[] = [];
+        try {
+          const files = require('fs').readdirSync(templatesDir);
+          files.forEach((file: string) => {
+            if (file.endsWith('.hbs')) {
+              availableTemplates.push(file.replace('.hbs', ''));
+            }
+          });
+        } catch (dirError) {
+          console.error('Error reading templates directory:', dirError);
+        }
+        
+        throw new Error(`Plantilla "${data.templateName}" no encontrada. Plantillas disponibles: ${availableTemplates.join(', ')}. Ruta buscada: ${templatePath}`);
       }
       
       console.log('Reading template file...');
@@ -247,6 +262,36 @@ export class EmailsService {
         } else {
           return `${systemPrefix}Notificación Oficial - Fiscalía General de la Nación`;
         }
+      case 'respuesta':
+        if (data.consecutivo && data.solicitud) {
+          return `${systemPrefix}Respuesta Oficial No. ${data.consecutivo} - ${data.solicitud}`;
+        } else if (data.consecutivo) {
+          return `${systemPrefix}Respuesta Oficial No. ${data.consecutivo}`;
+        } else if (data.titulo) {
+          return `${systemPrefix}${data.titulo}`;
+        } else {
+          return `${systemPrefix}Respuesta Oficial - Fiscalía General de la Nación`;
+        }
+      case 'reiteracion':
+        if (data.consecutivo && data.delito) {
+          return `${systemPrefix}⚠️ REITERACIÓN URGENTE No. ${data.consecutivo} - ${data.delito}`;
+        } else if (data.consecutivo) {
+          return `${systemPrefix}⚠️ REITERACIÓN URGENTE No. ${data.consecutivo}`;
+        } else if (data.solicitud) {
+          return `${systemPrefix}⚠️ REITERACIÓN URGENTE - ${data.solicitud}`;
+        } else {
+          return `${systemPrefix}⚠️ REITERACIÓN URGENTE - Respuesta Requerida`;
+        }
+      case 'prorroga':
+        if (data.consecutivo && data.solicitud) {
+          return `${systemPrefix}✅ Prórroga Autorizada No. ${data.consecutivo} - ${data.solicitud}`;
+        } else if (data.consecutivo) {
+          return `${systemPrefix}✅ Prórroga Autorizada No. ${data.consecutivo}`;
+        } else if (data.solicitud) {
+          return `${systemPrefix}✅ Prórroga Autorizada - ${data.solicitud}`;
+        } else {
+          return `${systemPrefix}✅ Prórroga Autorizada - Fiscalía General de la Nación`;
+        }
       default:
         return `${systemPrefix}Comunicación de la Fiscalía General de la Nación - ${data.templateName}`;
     }
@@ -311,6 +356,15 @@ export class EmailsService {
         break;
       case 'notificacion':
         templateBasedName = `Sistema de Notificaciones - ${defaultName}`;
+        break;
+      case 'respuesta':
+        templateBasedName = `Sistema de Respuestas - ${defaultName}`;
+        break;
+      case 'reiteracion':
+        templateBasedName = `Sistema de Reiteraciones - ${defaultName}`;
+        break;
+      case 'prorroga':
+        templateBasedName = `Sistema de Prórrogas - ${defaultName}`;
         break;
       default:
         templateBasedName = defaultName;
@@ -489,7 +543,7 @@ export class EmailsService {
       system: {
         smtpUser: process.env.SMTP_USER,
         defaultName: process.env.SMTP_FROM_NAME || 'Fiscalía General de la Nación',
-        templatesAvailable: ['solicitud', 'notificacion'],
+        templatesAvailable: ['solicitud', 'notificacion', 'respuesta', 'reiteracion', 'prorroga'],
         monitoringActive: true
       }
     };

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<body>
+<font face='arial'>
+
+{{#if fromName}}
+<div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 10px; margin-bottom: 15px; text-align: center;">
+    <strong>Sistema remitente: {{fromName}}</strong>
+</div>
+{{/if}}
+
+Señores<br>
+<strong>{{#if entidad}}{{entidad}}{{else}}[Entidad Destinataria]{{/if}}</strong><br><br>
+
+<strong>REITERACIÓN DE SOLICITUD</strong><br><br>
+
+Nos permitimos REITERAR la solicitud enviada anteriormente{{#if solicitud}} relacionada con <strong>{{solicitud}}</strong>{{/if}}, la cual requiere respuesta URGENTE de su parte.<br><br>
+
+{{#if mensaje}}
+{{mensaje}}<br><br>
+{{else}}
+En el marco del Protocolo para el suministro de información entre su entidad y la Fiscalía General de la Nación
+y haciendo uso de la plataforma FusionData, reiteramos la importancia de responder a la solicitud de {{#if tipoSolicitud}}{{tipoSolicitud}}{{else}}búsqueda selectiva en base de datos{{/if}}.<br><br>
+
+El incumplimiento en el suministro de la información solicitada puede acarrear las sanciones establecidas en la normatividad vigente.<br><br>
+{{/if}}
+
+{{#if consecutivo}}
+<strong>Número de solicitud:</strong> {{consecutivo}}<br><br>
+{{/if}}
+
+{{#if delito}}
+<strong>Delito:</strong> {{delito}}<br><br>
+{{/if}}
+
+{{#if expediente}}
+<strong>Expediente:</strong> {{expediente}}<br><br>
+{{/if}}
+
+{{#if ft}}
+<strong>Fecha límite para respuesta:</strong> {{ft}}<br><br>
+{{/if}}
+
+{{#if plazoRespuesta}}
+<strong>Plazo para respuesta:</strong> {{plazoRespuesta}}<br><br>
+{{/if}}
+
+{{#if md5}}
+Para validar la autenticidad del archivo adjunto, verifique el siguiente código: <strong>{{md5}}</strong><br><br>
+{{/if}}
+
+{{#if codigoVerificacion}}
+<strong>Código de verificación:</strong> {{codigoVerificacion}}<br><br>
+{{/if}}
+
+{{#if observaciones}}
+<strong>Observaciones:</strong> {{observaciones}}<br><br>
+{{/if}}
+
+{{#if urlSeguimiento}}
+Para consultar el estado de su solicitud ingrese a: <a href="{{urlSeguimiento}}">{{urlSeguimiento}}</a><br><br>
+{{/if}}
+
+Agradecemos su pronta respuesta y colaboración.<br><br>
+
+Cordialmente,<br><br>
+<strong>FISCALÍA GENERAL DE LA NACIÓN</strong><br>
+(57)(1)5702000<br>
+Diagonal 22B No. 52 – 01, 111321, Nivel Central, Bogotá D.C.
+
+</font><br><br><br><br>
+Ingrese a <a href='susi.fiscalia.gov.co/convenios/'>Convenios Fiscalía General de la Nación</a>.<br><br><br><br>
+
+</body>
+</html>

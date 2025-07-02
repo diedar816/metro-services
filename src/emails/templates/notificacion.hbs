@@ -1,59 +1,87 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <title>Notificación - Fiscalía General de la Nación</title>
-  </head>
-  <body>
-    <font face="arial">
-      {{#if fromName}}
-      <div style="background-color: #f0f8ff; padding: 10px; border-left: 4px solid #007acc; margin-bottom: 20px;">
-        <strong>Sistema remitente:</strong> {{fromName}}
-      </div>
-      {{/if}}
-      
-      <h2>Notificación Oficial</h2>
-      
-      Estimado/a <strong>{{nameto}}</strong>,<br /><br />
-      
-      {{#if entidad}}
-      Dirigido a: <strong>{{entidad}}</strong><br /><br />
-      {{/if}}
-      
-      Le informamos que se ha generado una notificación oficial con los siguientes detalles:<br /><br />
-      
-      {{#if consecutivo}}
-      <strong>Número de referencia:</strong> {{consecutivo}}<br />
-      {{/if}}
-      
-      {{#if solicitud}}
-      <strong>Asunto:</strong> {{solicitud}}<br />
-      {{/if}}
-      
-      {{#if ft}}
-      <strong>Fecha límite:</strong> {{ft}}<br />
-      {{/if}}
-      
-      <br />
-      
-      {{#if md5}}
-      Para validar la autenticidad de este documento, verifique el siguiente código: <strong>{{md5}}</strong><br /><br />
-      {{/if}}
-      
-      Para cualquier consulta o aclaración, puede contactarnos a través de nuestros canales oficiales.<br /><br />
-      
-      Cordialmente,<br /><br />
-      
-      <strong>FISCALÍA GENERAL DE LA NACIÓN</strong><br />
-      (57)(1)5702000<br />
-      Diagonal 22B No. 52 – 01, 111321, Nivel Central, Bogotá D.C.<br /><br />
-      
-      Ingrese a <a href="https://susi.fiscalia.gov.co/convenios/">Convenios Fiscalía General de la Nación</a>
-      para más información.<br /><br />
-      
-      <small>
-        <em>Este es un correo automático, por favor no responda a esta dirección.</em>
-      </small>
-    </font>
-  </body>
+<body>
+<font face='arial'>
+
+{{#if fromName}}
+<div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 10px; margin-bottom: 15px; text-align: center;">
+    <strong>Sistema remitente: {{fromName}}</strong>
+</div>
+{{/if}}
+
+{{#if titulo}}
+<h2>{{titulo}}</h2>
+{{else}}
+<h2>Notificación Oficial</h2>
+{{/if}}
+
+{{#if nameto}}
+Señor(a)<br>
+<strong>{{nameto}}</strong><br><br>
+{{else}}
+Estimado(a) destinatario(a),<br><br>
+{{/if}}
+
+{{#if mensaje}}
+{{mensaje}}<br><br>
+{{else}}
+Por medio de la presente le notificamos oficialmente sobre el siguiente asunto de su interés.<br><br>
+{{/if}}
+
+{{#if consecutivo}}
+<strong>Número de notificación:</strong> {{consecutivo}}<br><br>
+{{/if}}
+
+{{#if solicitud}}
+<strong>Asunto:</strong> {{solicitud}}<br><br>
+{{/if}}
+
+{{#if entidad}}
+<strong>Entidad:</strong> {{entidad}}<br><br>
+{{/if}}
+
+{{#if expediente}}
+<strong>Expediente:</strong> {{expediente}}<br><br>
+{{/if}}
+
+{{#if fecha}}
+<strong>Fecha:</strong> {{fecha}}<br><br>
+{{/if}}
+
+{{#if tipoDocumento}}
+<strong>Tipo de documento:</strong> {{tipoDocumento}}<br><br>
+{{/if}}
+
+{{#if plazoRespuesta}}
+<strong>Plazo para respuesta:</strong> {{plazoRespuesta}}<br><br>
+{{/if}}
+
+{{#if tipoRespuesta}}
+<strong>Tipo de respuesta esperada:</strong> {{tipoRespuesta}}<br><br>
+{{/if}}
+
+{{#if codigoVerificacion}}
+<strong>Código de verificación:</strong> {{codigoVerificacion}}<br><br>
+{{/if}}
+
+{{#if md5}}
+Para validar la autenticidad del documento, verifique el siguiente código: <strong>{{md5}}</strong><br><br>
+{{/if}}
+
+{{#if observaciones}}
+<strong>Observaciones:</strong> {{observaciones}}<br><br>
+{{/if}}
+
+{{#if urlSeguimiento}}
+Para más información ingrese a: <a href="{{urlSeguimiento}}">{{urlSeguimiento}}</a><br><br>
+{{/if}}
+
+Cordialmente,<br><br>
+<strong>FISCALÍA GENERAL DE LA NACIÓN</strong><br>
+(57)(1)5702000<br>
+Diagonal 22B No. 52 – 01, 111321, Nivel Central, Bogotá D.C.
+
+</font><br><br><br><br>
+Este es un correo generado automáticamente. Por favor no responda a esta dirección.<br><br><br><br>
+
+</body>
 </html>

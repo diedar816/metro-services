@@ -6,7 +6,7 @@ export class CreateEmailDto {
   @ApiProperty({ 
     description: 'Nombre de la plantilla a usar (sin .hbs)', 
     example: 'solicitud',
-    enum: ['solicitud', 'notificacion'], // Plantillas disponibles
+    enum: ['solicitud', 'notificacion', 'respuesta', 'reiteracion', 'prorroga'], // Plantillas con diseño simple
   })
   @IsString()
   @IsNotEmpty()
@@ -86,4 +86,56 @@ export class CreateEmailDto {
   @IsString() 
   @IsOptional() 
   tipoSolicitud?: string;
+
+  // Campos adicionales para compatibilidad con sistema legacy PHP
+  @ApiProperty({ description: 'Título personalizado del correo', required: false, example: 'Notificación Importante' })
+  @IsString()
+  @IsOptional()
+  titulo?: string;
+
+  @ApiProperty({ description: 'Mensaje o contenido principal', required: false, example: 'Contenido del mensaje' })
+  @IsString()
+  @IsOptional()
+  mensaje?: string;
+
+  @ApiProperty({ description: 'Fecha de la comunicación', required: false, example: '2025-01-07' })
+  @IsString()
+  @IsOptional()
+  fecha?: string;
+
+  @ApiProperty({ description: 'Número de expediente o radicado', required: false, example: 'EXP-2025-001' })
+  @IsString()
+  @IsOptional()
+  expediente?: string;
+
+  @ApiProperty({ description: 'Tipo de documento', required: false, example: 'Oficio' })
+  @IsString()
+  @IsOptional()
+  tipoDocumento?: string;
+
+  @ApiProperty({ description: 'Observaciones adicionales', required: false, example: 'Información complementaria' })
+  @IsString()
+  @IsOptional()
+  observaciones?: string;
+
+  // Campos para diferentes tipos de notificación
+  @ApiProperty({ description: 'Tipo de respuesta esperada', required: false, example: 'Respuesta urgente' })
+  @IsString()
+  @IsOptional()
+  tipoRespuesta?: string;
+
+  @ApiProperty({ description: 'Plazo para respuesta', required: false, example: '15 días hábiles' })
+  @IsString()
+  @IsOptional()
+  plazoRespuesta?: string;
+
+  @ApiProperty({ description: 'URL de seguimiento o consulta', required: false, example: 'https://sistema.fiscalia.gov.co/consulta/123' })
+  @IsString()
+  @IsOptional()
+  urlSeguimiento?: string;
+
+  @ApiProperty({ description: 'Código de verificación', required: false, example: 'VER-2025-123' })
+  @IsString()
+  @IsOptional()
+  codigoVerificacion?: string;
 }

@@ -51,7 +51,7 @@ export class EmailsController {
           type: 'string', 
           example: 'solicitud',
           description: 'Nombre de la plantilla a usar (sin .hbs)',
-          enum: ['solicitud', 'notificacion']
+          enum: ['solicitud', 'notificacion', 'respuesta', 'reiteracion', 'prorroga']
         },
         emailto: { type: 'string', example: 'destinatario@correo.com' },
         nameto: { type: 'string', example: 'Nombre Destinatario' },
@@ -74,6 +74,17 @@ export class EmailsController {
           example: 'Sistema de Notificaciones',
           description: 'Nombre del sistema remitente (aparece en el asunto y cuerpo)'
         },
+        // Campos adicionales para compatibilidad completa
+        titulo: { type: 'string', example: 'Título personalizado' },
+        mensaje: { type: 'string', example: 'Mensaje principal del correo' },
+        fecha: { type: 'string', example: '2025-01-07' },
+        expediente: { type: 'string', example: 'EXP-2025-001' },
+        tipoDocumento: { type: 'string', example: 'Oficio' },
+        observaciones: { type: 'string', example: 'Observaciones adicionales' },
+        tipoRespuesta: { type: 'string', example: 'Respuesta informativa' },
+        plazoRespuesta: { type: 'string', example: '15 días hábiles' },
+        urlSeguimiento: { type: 'string', example: 'https://sistema.fiscalia.gov.co/consulta/123' },
+        codigoVerificacion: { type: 'string', example: 'VER-2025-123' },
         attachments: {
           type: 'array',
           items: {
@@ -123,6 +134,17 @@ export class EmailsController {
       md5: req.body.md5,
       ft: req.body.ft,
       tipoSolicitud: req.body.tipoSolicitud,
+      // Nuevos campos añadidos
+      titulo: req.body.titulo,
+      mensaje: req.body.mensaje,
+      fecha: req.body.fecha,
+      expediente: req.body.expediente,
+      tipoDocumento: req.body.tipoDocumento,
+      observaciones: req.body.observaciones,
+      tipoRespuesta: req.body.tipoRespuesta,
+      plazoRespuesta: req.body.plazoRespuesta,
+      urlSeguimiento: req.body.urlSeguimiento,
+      codigoVerificacion: req.body.codigoVerificacion,
     };
 
     // Validar campos requeridos
@@ -174,7 +196,7 @@ export class EmailsController {
         defaultDisplayName: defaultName,
         realSenderAddress: authUser
       },
-      templates: ['solicitud', 'notificacion'],
+      templates: ['solicitud', 'notificacion', 'respuesta', 'reiteracion', 'prorroga'],
       supportedFileTypes: ['.png', '.jpeg', '.jpg', '.pdf', '.doc', '.docx', '.zip'],
       maxFileSize: '10MB',
       maxFiles: 10,
@@ -206,7 +228,7 @@ export class EmailsController {
         emailto: { type: 'string', example: 'test@example.com', description: 'Email de destino' },
         testType: { 
           type: 'string', 
-          enum: ['notificaciones', 'solicitudes', 'custom'],
+          enum: ['notificaciones', 'solicitudes', 'respuestas', 'reiteraciones', 'prorrogas', 'custom'],
           example: 'notificaciones',
           description: 'Tipo de sistema para probar'
         },
@@ -221,7 +243,7 @@ export class EmailsController {
   })
   async sendTestEmail(@Body() testData: { 
     emailto: string; 
-    testType: 'notificaciones' | 'solicitudes' | 'custom';
+    testType: 'notificaciones' | 'solicitudes' | 'respuestas' | 'reiteraciones' | 'prorrogas' | 'custom';
     customName?: string;
   }) {
     const testConfigs = {
@@ -240,6 +262,30 @@ export class EmailsController {
         solicitud: 'Prueba del Sistema de Solicitudes',
         tipoSolicitud: 'Consulta de Prueba',
         md5: 'test123'
+      },
+      respuestas: {
+        fromName: 'Sistema de Respuestas',
+        fromEmail: 'respuestas@fiscalia.gov.co',
+        templateName: 'respuesta',
+        titulo: 'Respuesta de Prueba',
+        mensaje: 'Esta es una respuesta de prueba del sistema.',
+        tipoRespuesta: 'Respuesta informativa'
+      },
+      reiteraciones: {
+        fromName: 'Sistema de Reiteraciones',
+        fromEmail: 'reiteraciones@fiscalia.gov.co',
+        templateName: 'reiteracion',
+        solicitud: 'Reiteración de Prueba',
+        mensaje: 'Esta es una reiteración urgente de prueba.',
+        plazoRespuesta: '5 días hábiles'
+      },
+      prorrogas: {
+        fromName: 'Sistema de Prórrogas',
+        fromEmail: 'prorrogas@fiscalia.gov.co',
+        templateName: 'prorroga',
+        solicitud: 'Prórroga de Prueba',
+        mensaje: 'Se ha autorizado una prórroga para su solicitud.',
+        ft: '2025-02-15'
       },
       custom: {
         fromName: testData.customName || 'Sistema Personalizado',
