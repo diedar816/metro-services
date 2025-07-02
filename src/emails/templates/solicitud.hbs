@@ -1,7 +1,17 @@
 <!DOCTYPE html>
 <html>
+  <head>
+    <meta charset="utf-8">
+    <title>Solicitud - Fiscalía General de la Nación</title>
+  </head>
   <body>
     <font face="arial">
+      {{#if fromName}}
+      <div style="background-color: #f0f8ff; padding: 10px; border-left: 4px solid #007acc; margin-bottom: 20px;">
+        <strong>Sistema remitente:</strong> {{fromName}}
+      </div>
+      {{/if}}
+      
       Señores<br />
       <strong>{{entidad}}</strong><br /><br />
       En el marco del Protocolo para el suministro de información entre su entidad y la Fiscalía General de la Nación
@@ -15,4 +25,12 @@
       <strong>FISCALÍA GENERAL DE LA NACIÓN</strong><br />
       (57)(1)5702000<br />
       Diagonal 22B No. 52 – 01, 111321, Nivel Central, Bogotá D.C.<br /><br />
-      Ingrese a <a href="https://susi.fiscalia.gov.co/convenios/">Convenios Fiscalía General de la Nación</a
+      Ingrese a <a href="https://susi.fiscalia.gov.co/convenios/">Convenios Fiscalía General de la Nación</a>
+      para más información.<br /><br />
+      
+      <small>
+        <em>Este es un correo automático, por favor no responda a esta dirección.</em>
+      </small>
+    </font>
+  </body>
+</html>
