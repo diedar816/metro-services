@@ -109,7 +109,7 @@ spec:
           valueFrom:
             secretKeyRef:
               name: metro-nest-secrets
-              key: SMTP_PASSWORD
+              key: SMTP_PASS
         - name: SMTP_FROM_EMAIL
           valueFrom:
             secretKeyRef:
