@@ -84,3 +84,8 @@ spec:
             secretKeyRef:
               name: metro-nest-secrets
               key: PORT
+        - name: API_KEY_NUNTIUS
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: API_KEY_NUNTIUS     
