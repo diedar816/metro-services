@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<body>
+<font face='arial'>
+
+{{#if fromName}}
+<div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 10px; margin-bottom: 15px; text-align: center;">
+    <strong>Sistema remitente: {{fromName}}</strong>
+</div>
+{{/if}}
+
+Estimado(a) <strong>{{#if nameto}}{{nameto}}{{else}}Usuario{{/if}}</strong>,<br><br>
+
+En atención a su comunicación{{#if solicitud}} relacionada con <strong>{{solicitud}}</strong>{{/if}}, nos permitimos dar respuesta a lo solicitado:<br><br>
+
+{{#if mensaje}}
+{{mensaje}}<br><br>
+{{else}}
+Adjunto a este correo encontrará la respuesta oficial a su solicitud.<br><br>
+{{/if}}
+
+{{#if consecutivo}}
+<strong>Consecutivo:</strong> {{consecutivo}}<br><br>
+{{/if}}
+
+{{#if expediente}}
+<strong>Expediente:</strong> {{expediente}}<br><br>
+{{/if}}
+
+{{#if tipoDocumento}}
+<strong>Tipo de Documento:</strong> {{tipoDocumento}}<br><br>
+{{/if}}
+
+{{#if tipoRespuesta}}
+<strong>Tipo de Respuesta:</strong> {{tipoRespuesta}}<br><br>
+{{/if}}
+
+{{#if fecha}}
+<strong>Fecha:</strong> {{fecha}}<br><br>
+{{/if}}
+
+{{#if entidad}}
+<strong>Destinatario:</strong> {{entidad}}<br><br>
+{{/if}}
+
+{{#if plazoRespuesta}}
+<strong>Plazo para respuesta:</strong> {{plazoRespuesta}}<br><br>
+{{/if}}
+
+{{#if md5}}
+Para validar la autenticidad del archivo adjunto, verifique el siguiente código: <strong>{{md5}}</strong><br><br>
+{{/if}}
+
+{{#if codigoVerificacion}}
+<strong>Código de verificación:</strong> {{codigoVerificacion}}<br><br>
+{{/if}}
+
+{{#if observaciones}}
+<strong>Observaciones:</strong> {{observaciones}}<br><br>
+{{/if}}
+
+{{#if urlSeguimiento}}
+Para consultar el estado de su trámite ingrese a: <a href="{{urlSeguimiento}}">{{urlSeguimiento}}</a><br><br>
+{{/if}}
+
+Para cualquier consulta adicional, no dude en contactarnos.<br><br>
+
+Cordialmente,<br><br>
+<strong>FISCALÍA GENERAL DE LA NACIÓN</strong><br>
+(57)(1)5702000<br>
+Diagonal 22B No. 52 – 01, 111321, Nivel Central, Bogotá D.C.
+
+</font><br><br><br><br>
+Ingrese a <a href='susi.fiscalia.gov.co/convenios/'>Convenios Fiscalía General de la Nación</a>.<br><br><br><br>
+
+</body>
+</html>

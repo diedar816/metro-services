@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<body>
+<font face='arial'>
+
+{{#if fromName}}
+<div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 10px; margin-bottom: 15px; text-align: center;">
+    <strong>Sistema remitente: {{fromName}}</strong>
+</div>
+{{/if}}
+
+Señores<br>
+<strong>{{#if entidad}}{{entidad}}{{else}}[Entidad Destinataria]{{/if}}</strong><br><br>
+
+<strong>CONCESIÓN DE PRÓRROGA</strong><br><br>
+
+En atención a su solicitud{{#if solicitud}} relacionada con <strong>{{solicitud}}</strong>{{/if}}, nos permitimos informar que se ha concedido una prórroga para el cumplimiento de la obligación solicitada.<br><br>
+
+{{#if mensaje}}
+{{mensaje}}<br><br>
+{{else}}
+En el marco del Protocolo para el suministro de información entre su entidad y la Fiscalía General de la Nación
+y considerando las circunstancias expuestas en su petición, se concede la prórroga solicitada.<br><br>
+{{/if}}
+
+{{#if consecutivo}}
+<strong>Número de solicitud:</strong> {{consecutivo}}<br><br>
+{{/if}}
+
+{{#if delito}}
+<strong>Delito:</strong> {{delito}}<br><br>
+{{/if}}
+
+{{#if expediente}}
+<strong>Expediente:</strong> {{expediente}}<br><br>
+{{/if}}
+
+{{#if fechaOriginal}}
+<strong>Fecha límite original:</strong> {{fechaOriginal}}<br><br>
+{{/if}}
+
+{{#if ft}}
+<strong>Nueva fecha límite:</strong> {{ft}}<br><br>
+{{/if}}
+
+{{#if plazoRespuesta}}
+<strong>Nuevo plazo para respuesta:</strong> {{plazoRespuesta}}<br><br>
+{{/if}}
+
+{{#if tiempoProrroga}}
+<strong>Tiempo de prórroga concedido:</strong> {{tiempoProrroga}}<br><br>
+{{/if}}
+
+{{#if motivoProrroga}}
+<strong>Motivo de la prórroga:</strong> {{motivoProrroga}}<br><br>
+{{/if}}
+
+{{#if md5}}
+Para validar la autenticidad del archivo adjunto, verifique el siguiente código: <strong>{{md5}}</strong><br><br>
+{{/if}}
+
+{{#if codigoVerificacion}}
+<strong>Código de verificación:</strong> {{codigoVerificacion}}<br><br>
+{{/if}}
+
+{{#if observaciones}}
+<strong>Observaciones:</strong> {{observaciones}}<br><br>
+{{/if}}
+
+{{#if urlSeguimiento}}
+Para consultar el estado de su solicitud ingrese a: <a href="{{urlSeguimiento}}">{{urlSeguimiento}}</a><br><br>
+{{/if}}
+
+Recuerde que es importante cumplir con la nueva fecha establecida para evitar las sanciones correspondientes.<br><br>
+
+Cordialmente,<br><br>
+<strong>FISCALÍA GENERAL DE LA NACIÓN</strong><br>
+(57)(1)5702000<br>
+Diagonal 22B No. 52 – 01, 111321, Nivel Central, Bogotá D.C.
+
+</font><br><br><br><br>
+Ingrese a <a href='susi.fiscalia.gov.co/convenios/'>Convenios Fiscalía General de la Nación</a>.<br><br><br><br>
+
+</body>
+</html>
