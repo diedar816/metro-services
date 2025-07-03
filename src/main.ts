@@ -8,6 +8,14 @@ import { ValidationPipe } from "@nestjs/common";
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  // Configuración de CORS abiertos
+  app.enableCors({
+    origin: true, 
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-api-key'],
+    credentials: true
+  });
+
   // Configuración global de validaciones
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true })
@@ -21,7 +29,7 @@ async function bootstrap() {
     helmet({ contentSecurityPolicy: false })(req, res, next);
   });
 
-
+   
 
 
   const swaggerOptions = new DocumentBuilder()
