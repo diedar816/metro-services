@@ -333,6 +333,26 @@ export class EmailsService {
         } else {
           return `${systemPrefix}✅ Prórroga Autorizada - Fiscalía General de la Nación`;
         }
+      case 'RequestCentralConsultasReg':
+        if (data.consecutivo && data.entidad) {
+          return `${systemPrefix}📋 Nueva Solicitud No. ${data.consecutivo} - ${data.entidad}`;
+        } else if (data.consecutivo) {
+          return `${systemPrefix}📋 Nueva Solicitud No. ${data.consecutivo} - FUSION DATA`;
+        } else if (data.entidad) {
+          return `${systemPrefix}📋 Nueva Solicitud para ${data.entidad} - FUSION DATA`;
+        } else {
+          return `${systemPrefix}📋 Nueva Solicitud - Plataforma FUSION DATA`;
+        }
+      case 'RequesterRegistraduria':
+        if (data.consecutivo && data.nameto) {
+          return `${systemPrefix}📄 Respuesta Consulta Registraduría No. ${data.consecutivo} - ${data.nameto}`;
+        } else if (data.consecutivo) {
+          return `${systemPrefix}📄 Respuesta Consulta Registraduría No. ${data.consecutivo}`;
+        } else if (data.nameto) {
+          return `${systemPrefix}📄 Respuesta Consulta Registraduría para ${data.nameto}`;
+        } else {
+          return `${systemPrefix}📄 Respuesta Consulta Registraduría - FUSION DATA`;
+        }
       default:
         return `${systemPrefix}Comunicación de la Fiscalía General de la Nación - ${data.templateName}`;
     }

@@ -56,7 +56,7 @@ export class EmailsController {
           type: 'string', 
           example: 'solicitud',
           description: 'Nombre de la plantilla a usar (sin .hbs)',
-          enum: ['solicitud', 'notificacion', 'respuesta', 'reiteracion', 'prorroga']
+          enum: ['solicitud', 'notificacion', 'respuesta', 'reiteracion', 'prorroga', 'RequestCentralConsultasReg', 'RequesterRegistraduria']
         },
         emailto: { type: 'string', example: 'destinatario@correo.com' },
         nameto: { type: 'string', example: 'Nombre Destinatario' },
@@ -90,6 +90,10 @@ export class EmailsController {
         plazoRespuesta: { type: 'string', example: '15 días hábiles' },
         urlSeguimiento: { type: 'string', example: 'https://sistema.fiscalia.gov.co/consulta/123' },
         codigoVerificacion: { type: 'string', example: 'VER-2025-123' },
+        area_responsable: { type: 'string', example: 'Área Responsable', description: 'Área responsable para la plantilla RequestCentralConsultasReg' },
+        cargo: { type: 'string', example: 'Director Regional', description: 'Cargo del destinatario para plantilla RequesterRegistraduria' },
+        dependencia: { type: 'string', example: 'Dirección Regional Norte', description: 'Dependencia del destinatario para plantilla RequesterRegistraduria' },
+        responsable: { type: 'string', example: 'Nombre del Responsable', description: 'Responsable del proceso para plantilla RequesterRegistraduria' },
         attachments: {
           type: 'array',
           items: {
