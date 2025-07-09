@@ -24,13 +24,18 @@ import {
 } from '@nestjs/swagger';
 import { ApiKeyGuard } from 'src/guards/api-key.guard';
 import { Request } from 'express';
+import { ElectoEmailService } from './electo-email.service';
+import { ElectoEmailDto, InscripcionEmailDto } from './dto/electo-email.dto';
 
 @ApiTags('Emails')
 @Controller('emails')
 @UseGuards(ApiKeyGuard)
 @ApiSecurity("API-KEY")
 export class EmailsController {
-  constructor(private readonly emailsService: EmailsService) {}
+  constructor(
+    private readonly emailsService: EmailsService,
+    private readonly electoEmailService: ElectoEmailService
+  ) {}
 
   @Post('send')
   @UseInterceptors(AnyFilesInterceptor({
@@ -51,7 +56,7 @@ export class EmailsController {
           type: 'string', 
           example: 'solicitud',
           description: 'Nombre de la plantilla a usar (sin .hbs)',
-          enum: ['solicitud', 'notificacion', 'respuesta', 'reiteracion', 'prorroga']
+          enum: ['solicitud', 'notificacion', 'respuesta', 'reiteracion', 'prorroga', 'RequestCentralConsultasReg', 'RequesterRegistraduria']
         },
         emailto: { type: 'string', example: 'destinatario@correo.com' },
         nameto: { type: 'string', example: 'Nombre Destinatario' },
@@ -85,6 +90,10 @@ export class EmailsController {
         plazoRespuesta: { type: 'string', example: '15 días hábiles' },
         urlSeguimiento: { type: 'string', example: 'https://sistema.fiscalia.gov.co/consulta/123' },
         codigoVerificacion: { type: 'string', example: 'VER-2025-123' },
+        area_responsable: { type: 'string', example: 'Área Responsable', description: 'Área responsable para la plantilla RequestCentralConsultasReg' },
+        cargo: { type: 'string', example: 'Director Regional', description: 'Cargo del destinatario para plantilla RequesterRegistraduria' },
+        dependencia: { type: 'string', example: 'Dirección Regional Norte', description: 'Dependencia del destinatario para plantilla RequesterRegistraduria' },
+        responsable: { type: 'string', example: 'Nombre del Responsable', description: 'Responsable del proceso para plantilla RequesterRegistraduria' },
         attachments: {
           type: 'array',
           items: {
@@ -306,5 +315,120 @@ export class EmailsController {
     };
 
     return this.emailsService.sendEmailWithTemplate(emailData, []);
+  }
+
+  @Post('voto')
+  @ApiOperation({ 
+    summary: 'Enviar notificación de voto registrado',
+    description: 'Envía notificación de confirmación de voto registrado'
+  })
+  @ApiBody({
+    description: 'Datos para notificar el voto registrado',
+    schema: {
+      type: 'object',
+      properties: {
+        emailto: { 
+          type: 'string', 
+          example: 'votante@fiscalia.gov.co',
+          description: 'Correo electrónico del votante'
+        },
+        nameto: { 
+          type: 'string', 
+          example: 'Juan Pérez',
+          description: 'Nombre del votante'
+        },
+        procesoElectoral: { 
+          type: 'string', 
+          example: 'Elección de Representante Principal',
+          description: 'Nombre del proceso electoral'
+        },
+        hora: {
+          type: 'string',
+          example: '10:30 a.m.',
+          description: 'Hora del registro del voto'
+        },
+        fecha: {
+          type: 'string',
+          example: '4 de julio de 2025',
+          description: 'Fecha del registro del voto'
+        },
+        templateName: {
+          type: 'string',
+          example: 'solicitud',
+          description: 'Nombre de la plantilla a usar',
+          enum: ['solicitud']
+        }
+      },
+      required: [
+        'emailto', 
+        'nameto', 
+        'procesoElectoral', 
+        'hora',
+        'fecha',
+        'templateName'
+      ]
+    }
+  })
+  @ApiResponse({ status: 201, description: 'Notificación enviada correctamente.' })
+  @ApiResponse({ status: 400, description: 'Error en los datos proporcionados.' })
+  async enviarEmailVoto(@Body() data: ElectoEmailDto) {
+    return this.electoEmailService.enviarEmailVoto(data);
+  }
+
+  @Post('inscripcion')
+  @ApiOperation({ 
+    summary: 'Enviar notificación de inscripción',
+    description: 'Envía confirmación de inscripción al proceso electoral'
+  })
+  @ApiBody({
+    description: 'Datos para notificar la inscripción',
+    schema: {
+      type: 'object',
+      properties: {
+        emailto: { 
+          type: 'string', 
+          example: 'candidato@fiscalia.gov.co',
+          description: 'Correo electrónico del candidato'
+        },
+        nameto: { 
+          type: 'string', 
+          example: 'Juan Pérez',
+          description: 'Nombre del candidato'
+        },
+        titulo: {
+          type: 'string',
+          example: 'Elección de Representante Principal',
+          description: 'Título del proceso electoral'
+        },
+        emailSuplente: {
+          type: 'string',
+          example: 'suplente@fiscalia.gov.co',
+          description: 'Correo electrónico del suplente (opcional)'
+        },
+        plancha: {
+          type: 'string',
+          example: '001',
+          description: 'Número de plancha o inscripción'
+        },
+        templateName: {
+          type: 'string',
+          example: 'inscripcion',
+          description: 'Nombre de la plantilla a usar',
+          enum: ['inscripcion']
+        }
+      },
+      required: [
+        'emailto', 
+        'nameto', 
+        'titulo',
+        'plancha',
+        'templateName'
+      ]
+    }
+  })
+  @ApiResponse({ status: 201, description: 'Notificación enviada correctamente.' })
+  @ApiResponse({ status: 400, description: 'Error en los datos proporcionados.' })
+  async enviarEmailInscripcion(@Body() data: InscripcionEmailDto) {
+    return this.electoEmailService.enviarEmailInscripcion(data);
   }
 }
