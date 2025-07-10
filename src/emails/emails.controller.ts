@@ -56,7 +56,7 @@ export class EmailsController {
           type: 'string', 
           example: 'solicitud',
           description: 'Nombre de la plantilla a usar (sin .hbs)',
-          enum: ['solicitud', 'notificacion', 'respuesta', 'reiteracion', 'prorroga', 'RequestCentralConsultasReg', 'RequesterRegistraduria']
+          enum: ['solicitud', 'sendmailRequest', 'sendmailRequester', 'sendmailResponser', 'reiteracion', 'prorroga', 'RequestCentralConsultasReg', 'RequesterRegistraduria']
         },
         emailto: { type: 'string', example: 'destinatario@correo.com' },
         nameto: { type: 'string', example: 'Nombre Destinatario' },
@@ -94,6 +94,8 @@ export class EmailsController {
         cargo: { type: 'string', example: 'Director Regional', description: 'Cargo del destinatario para plantilla RequesterRegistraduria' },
         dependencia: { type: 'string', example: 'Dirección Regional Norte', description: 'Dependencia del destinatario para plantilla RequesterRegistraduria' },
         responsable: { type: 'string', example: 'Nombre del Responsable', description: 'Responsable del proceso para plantilla RequesterRegistraduria' },
+        interno: { type: 'string', example: 'INT-2025-001', description: 'Número de seguimiento interno para plantilla sendmailResponser' },
+        consecutivoRespuesta: { type: 'string', example: 'RESP-2025-001', description: 'Número de respuesta para plantilla sendmailResponser' },
         attachments: {
           type: 'array',
           items: {
@@ -205,7 +207,7 @@ export class EmailsController {
         defaultDisplayName: defaultName,
         realSenderAddress: authUser
       },
-      templates: ['solicitud', 'notificacion', 'respuesta', 'reiteracion', 'prorroga'],
+      templates: ['solicitud', 'sendmailRequest', 'sendmailRequester', 'sendmailResponser', 'reiteracion', 'prorroga'],
       supportedFileTypes: ['.png', '.jpeg', '.jpg', '.pdf', '.doc', '.docx', '.zip'],
       maxFileSize: '10MB',
       maxFiles: 10,
@@ -259,7 +261,7 @@ export class EmailsController {
       notificaciones: {
         fromName: 'Sistema de Notificaciones',
         fromEmail: 'notificaciones@fiscalia.gov.co',
-        templateName: 'notificacion',
+        templateName: 'sendmailRequest',
         titulo: 'Correo de Prueba - Sistema de Notificaciones',
         mensaje: 'Este es un correo de prueba del sistema de notificaciones.'
       },
@@ -275,7 +277,7 @@ export class EmailsController {
       respuestas: {
         fromName: 'Sistema de Respuestas',
         fromEmail: 'respuestas@fiscalia.gov.co',
-        templateName: 'respuesta',
+        templateName: 'sendmailRequester',
         titulo: 'Respuesta de Prueba',
         mensaje: 'Esta es una respuesta de prueba del sistema.',
         tipoRespuesta: 'Respuesta informativa'
@@ -298,7 +300,7 @@ export class EmailsController {
       },
       custom: {
         fromName: testData.customName || 'Sistema Personalizado',
-        templateName: 'notificacion',
+        templateName: 'sendmailRequest',
         titulo: 'Correo de Prueba Personalizado',
         mensaje: 'Este correo usa un nombre completamente personalizado.'
       }
