@@ -293,7 +293,7 @@ export class EmailsService {
         } else {
           return `${systemPrefix}Solicitud de ${data.tipoSolicitud || 'Consulta a BSBD'} - Fiscalía General de la Nación`;
         }
-      case 'notificacion':
+      case 'sendmailRequest':
         if (data.consecutivo && data.solicitud) {
           return `${systemPrefix}Notificación Oficial No. ${data.consecutivo} - ${data.solicitud}`;
         } else if (data.consecutivo) {
@@ -303,7 +303,7 @@ export class EmailsService {
         } else {
           return `${systemPrefix}Notificación Oficial - Fiscalía General de la Nación`;
         }
-      case 'respuesta':
+      case 'sendmailRequester':
         if (data.consecutivo && data.solicitud) {
           return `${systemPrefix}Respuesta Oficial No. ${data.consecutivo} - ${data.solicitud}`;
         } else if (data.consecutivo) {
@@ -352,6 +352,16 @@ export class EmailsService {
           return `${systemPrefix}📄 Respuesta Consulta Registraduría para ${data.nameto}`;
         } else {
           return `${systemPrefix}📄 Respuesta Consulta Registraduría - FUSION DATA`;
+        }
+      case 'sendmailResponser':
+        if (data.consecutivo && data.entidad) {
+          return `${systemPrefix}✅ Confirmación Respuesta No. ${data.consecutivo} - ${data.entidad}`;
+        } else if (data.consecutivo) {
+          return `${systemPrefix}✅ Confirmación Respuesta No. ${data.consecutivo}`;
+        } else if (data.entidad) {
+          return `${systemPrefix}✅ Confirmación Respuesta de ${data.entidad}`;
+        } else {
+          return `${systemPrefix}✅ Confirmación de Respuesta - FUSION DATA`;
         }
       default:
         return `${systemPrefix}Comunicación de la Fiscalía General de la Nación - ${data.templateName}`;
@@ -415,10 +425,10 @@ export class EmailsService {
       case 'solicitud':
         templateBasedName = `Sistema de Solicitudes - ${defaultName}`;
         break;
-      case 'notificacion':
+      case 'sendmailRequest':
         templateBasedName = `Sistema de Notificaciones - ${defaultName}`;
         break;
-      case 'respuesta':
+      case 'sendmailRequester':
         templateBasedName = `Sistema de Respuestas - ${defaultName}`;
         break;
       case 'reiteracion':
@@ -426,6 +436,9 @@ export class EmailsService {
         break;
       case 'prorroga':
         templateBasedName = `Sistema de Prórrogas - ${defaultName}`;
+        break;
+      case 'sendmailResponser':
+        templateBasedName = `Sistema de Confirmaciones - ${defaultName}`;
         break;
       default:
         templateBasedName = defaultName;
@@ -604,7 +617,7 @@ export class EmailsService {
       system: {
         smtpUser: process.env.SMTP_USER,
         defaultName: process.env.SMTP_FROM_NAME || 'Fiscalía General de la Nación',
-        templatesAvailable: ['solicitud', 'notificacion', 'respuesta', 'reiteracion', 'prorroga'],
+        templatesAvailable: ['solicitud', 'sendmailRequest', 'sendmailRequester', 'sendmailResponser', 'reiteracion', 'prorroga'],
         monitoringActive: true
       }
     };
