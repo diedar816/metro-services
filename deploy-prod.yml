@@ -20,43 +20,67 @@ spec:
         imagePullPolicy: IfNotPresent
         env:
         - name: DB_HOST
-          value: "10.1.1.182"
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_HOST
         - name: DB_PORT
-          value: "1521"
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_PORT
         - name: DB_USER
-          value: "KACTUS"
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_USER
         - name: DB_PASSWORD
-          value: "SISTEM20"
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_PASSWORD
         - name: DB_SERVICE_NAME
-          value: "kactuspru1"
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_SERVICE_NAME
         - name: DB_SCHEMA
-          value: "Local"
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: DB_SCHEMA
         - name: POOL_MIN
-          value: "3"
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: POOL_MIN
         - name: POOL_MAX
-          value: "10"
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: POOL_MAX
         - name: JWT_SECRET
-          value: "supersecreto123"
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: JWT_SECRET
         - name: API_KEY_SATELITE
-          value: "satelite-123"
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: API_KEY_SATELITE
         - name: API_KEY_VIATICOS
-          value: "viaticos-123"
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: API_KEY_VIATICOS
         - name: API_KEY_KACTUS
-          value: "kactus-123"
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: API_KEY_KACTUS
         - name: PORT
-          value: "3007"
-        - name: SMTP_HOST
-          value: "smtp.office365.com"
-        - name: SMTP_PORT
-          value: "587"
-        - name: SMTP_USER
-          value: "nuntius.veintiocho@fiscalia.gov.co"
-        - name: SMTP_PASS
-          value: "Fiscalia2025.*"
-        - name: SMTP_FROM_EMAIL
-          value: "nuntius.veintiocho@fiscalia.gov.co"
-        - name: SMTP_FROM_NAME
-          value: "Fiscalía General de la Nación"
-        - name: SMTP_SECURE
-          value: "false"  
-
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: PORT
