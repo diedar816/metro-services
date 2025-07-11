@@ -47,7 +47,7 @@ spec:
           value: "3007"
         - name: SMTP_HOST
           value: "smtp.office365.com"
-        - name: SMTP_PORT=587
+        - name: SMTP_PORT
           value: "587"
         - name: SMTP_USER
           value: "nuntius.veintiocho@fiscalia.gov.co"
