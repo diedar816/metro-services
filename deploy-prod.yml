@@ -19,7 +19,7 @@ spec:
         image: image-registry.openshift-image-registry.svc:5000/metro/metro-nest:_._._._._
         imagePullPolicy: IfNotPresent
         env:
-        - name: DB_HOST
+      - name: DB_HOST
           valueFrom:
             secretKeyRef:
               name: metro-nest-secrets
@@ -84,3 +84,44 @@ spec:
             secretKeyRef:
               name: metro-nest-secrets
               key: PORT
+        - name: API_KEY_NUNTIUS
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: API_KEY_NUNTIUS
+        # SMTP Configuration for Email Service
+        - name: SMTP_HOST
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: SMTP_HOST
+        - name: SMTP_PORT
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: SMTP_PORT
+        - name: SMTP_USER
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: SMTP_USER
+        - name: SMTP_PASS
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: SMTP_PASS
+        - name: SMTP_FROM_EMAIL
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: SMTP_FROM_EMAIL
+        - name: SMTP_FROM_NAME
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: SMTP_FROM_NAME
+        - name: SMTP_SECURE
+          valueFrom:
+            secretKeyRef:
+              name: metro-nest-secrets
+              key: SMTP_SECURE
