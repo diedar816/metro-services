@@ -89,7 +89,6 @@ spec:
             secretKeyRef:
               name: metro-nest-secrets
               key: API_KEY_NUNTIUS
-        # SMTP Configuration for Email Service
         - name: SMTP_HOST
           valueFrom:
             secretKeyRef:
