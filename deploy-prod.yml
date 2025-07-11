@@ -18,4 +18,45 @@ spec:
       - name: metro-nest
         image: image-registry.openshift-image-registry.svc:5000/metro/metro-nest:_._._._._
         imagePullPolicy: IfNotPresent
-        
+        env:
+        - name: DB_HOST
+          value: "10.1.1.182"
+        - name: DB_PORT
+          value: "1521"
+        - name: DB_USER
+          value: "KACTUS"
+        - name: DB_PASSWORD
+          value: "SISTEM20"
+        - name: DB_SERVICE_NAME
+          value: "kactuspru1"
+        - name: DB_SCHEMA
+          value: "Local"
+        - name: POOL_MIN
+          value: "3"
+        - name: POOL_MAX
+          value: "10"
+        - name: JWT_SECRET
+          value: "supersecreto123"
+        - name: API_KEY_SATELITE
+          value: "satelite-123"
+        - name: API_KEY_VIATICOS
+          value: "viaticos-123"
+        - name: API_KEY_KACTUS
+          value: "kactus-123"
+        - name: PORT
+          value: "3007"
+        - name: SMTP_HOST
+          value: "smtp.office365.com"
+        - name: SMTP_PORT=587
+          value: "587"
+        - name: SMTP_USER
+          value: "nuntius.veintiocho@fiscalia.gov.co"
+        - name: SMTP_PASS
+          value: "Fiscalia2025.*"
+        - name: SMTP_FROM_EMAIL
+          value: "nuntius.veintiocho@fiscalia.gov.co"
+        - name: SMTP_FROM_NAME
+          value: "Fiscalía General de la Nación"
+        - name: SMTP_SECURE
+          value: "false"  
+

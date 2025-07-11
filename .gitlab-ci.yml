@@ -129,6 +129,5 @@ deploy_prod_oc:
   dependencies:
     - version_tag
   needs: ["version_tag", "build_image_prod"]
-  when: manual
 
 
