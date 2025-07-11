@@ -19,7 +19,7 @@ spec:
         image: image-registry.openshift-image-registry.svc:5000/metro/metro-nest:_._._._._
         imagePullPolicy: IfNotPresent
         env:
-      - name: DB_HOST
+        - name: DB_HOST
           valueFrom:
             secretKeyRef:
               name: metro-nest-secrets
