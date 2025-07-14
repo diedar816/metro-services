@@ -64,14 +64,7 @@ export class ViaticosController {
     @Query('primerApellido') primerApellido?: string,
     @Query('segundoApellido') segundoApellido?: string,
   ): Promise<Partial<InfoUsuariosDto>> {
-    const result = await this.usuariosService.searchFull(
-      numDocumento,
-      nombres,
-      primerApellido,
-      segundoApellido,
-    );
-
-       return this.usuariosService.searchFull(
+    return this.usuariosService.searchFull(
       numDocumento,
       nombres,
       primerApellido,
@@ -79,19 +72,31 @@ export class ViaticosController {
     );
   }
 
-  @Get("/searchAusentismo")
+  @Get('/searchByEmail')
   @ApiOperation({
-    summary: "Buscar ausentismo por número de documento y rango de fechas",
+    summary: 'Buscar usuario en VIÁTICOS por correo electrónico',
+    description: 'Busca un usuario por su correo electrónico.'
   })
-  @ApiQuery({ name: "numDocumento", required: true })
-  @ApiQuery({ name: "fechaInicio", required: true })
-  @ApiQuery({ name: "fechaFinal", required: true })
-  @ApiResponse({ status: 200, type: [AusentismoDto] })
-  @ApiResponse({
-    status: 404,
-    description:
-      "No existe ausentismo para el funcionario en el rango de fechas especificado",
+  @ApiQuery({ 
+    name: 'email', 
+    required: true, 
+    description: 'Correo electrónico del funcionario' 
   })
+  @ApiResponse({ 
+    status: 200, 
+    type: InfoUsuariosDto,
+    description: 'Información básica del funcionario'
+  })
+  @ApiResponse({ 
+    status: 404, 
+    description: 'No se encontró el funcionario con ese correo electrónico' 
+  })
+  async searchByEmail(
+    @Query('email') email: string
+  ): Promise<Partial<InfoUsuariosDto>> {
+    return this.usuariosService.searchByEmail(email);
+  }
+
   @Get("/searchAusentismo")
   @ApiOperation({
     summary: "Buscar ausentismo por número de documento y rango de fechas",
@@ -100,12 +105,12 @@ export class ViaticosController {
   @ApiQuery({
     name: "fechaInicio",
     required: true,
-    description: "Fecha de inicio en formato DD-MM-YYYY",
+    description: "Fecha de inicio en formato DD/MM/YYYY",
   })
   @ApiQuery({
     name: "fechaFinal",
     required: true,
-    description: "Fecha final en formato DD-MM-YYYY",
+    description: "Fecha final en formato DD/MM/YYYY",
   })
   @ApiResponse({ status: 200, type: [AusentismoDto] })
   @ApiResponse({
