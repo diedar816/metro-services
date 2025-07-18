@@ -23,14 +23,14 @@ export class UsuariosService {
     }
 
     try {
-      const query = `
-        SELECT NUM_DOCUMENTO, NOM_NOMBRES, NOM_PRI_APELLIDO, NOM_SEG_APELLIDO, NOM_CORREO,
-               COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION, NOM_CORREO , NOM_EST_PLANTA
-        FROM kctinter.datos_funcionario
-        WHERE NOM_CORREO = :email AND COD_EST_PLANTA = 'A'
-      `;
+      const sql = `SELECT COD_TIP_DOCUMENTO, NOM_TIP_DOCUMENTO, NUM_DOCUMENTO,
+                   NOM_NOMBRES,  NOM_PRI_APELLIDO, NOM_SEG_APELLIDO,
+                   COD_CARGO, NOM_CARGO, COD_DEP_UBICACION, NOM_DEP_UBICACION, NOM_CORREO
+                   FROM kctinter.datos_funcionario
+                   WHERE NOM_CORREO = :email AND COD_EST_PLANTA = 'A'
+                   `;
 
-      const result = await this.usuarioRepository.query(query, [email]);
+      const result = await this.usuarioRepository.query(sql, [email]);
 
       if (result.length === 0) {
         throw new NotFoundException("No existe funcionario con ese correo");
