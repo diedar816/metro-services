@@ -123,6 +123,7 @@ deploy_prod_oc:
     - oc apply -f deploy-prod.yml
     - oc apply -f service_oc_prod.yml
     - oc apply -f route_oc_prod.yml
+    - oc apply -f secret_oc_prod.yml
     - echo "Desplegado en produccion con TAG " $TAG
   only:
     - main
