@@ -294,14 +294,14 @@ export class EmailsService {
           return `${systemPrefix}Solicitud de ${data.tipoSolicitud || 'Consulta a BSBD'} - Fiscalía General de la Nación`;
         }
       case 'sendmailRequest':
-        if (data.consecutivo && data.solicitud) {
-          return `${systemPrefix}Notificación Oficial No. ${data.consecutivo} - ${data.solicitud}`;
+        if (data.consecutivo && data.solicitud && data.ft) {
+          return `${systemPrefix}Notificación Oficial No. ${data.consecutivo} - ${data.solicitud} - ${data.ft }`;
         } else if (data.consecutivo) {
           return `${systemPrefix}Notificación Oficial No. ${data.consecutivo}`;
         } else if (data.solicitud) {
           return `${systemPrefix}Notificación Oficial - ${data.solicitud}`;
         } else {
-          return `${systemPrefix}Notificación Oficial - Fiscalía General de la Nación`;
+          return `${systemPrefix}Notificación Oficial -  Fiscalía General de la Nación`;
         }
       case 'sendmailRequester':
         if (data.consecutivo && data.solicitud) {

@@ -156,6 +156,9 @@ export class EmailsController {
       plazoRespuesta: req.body.plazoRespuesta,
       urlSeguimiento: req.body.urlSeguimiento,
       codigoVerificacion: req.body.codigoVerificacion,
+      // Campos específicos para sendmailResponser
+      interno: req.body.interno,
+      consecutivoRespuesta: req.body.consecutivoRespuesta,
     };
 
     // Validar campos requeridos

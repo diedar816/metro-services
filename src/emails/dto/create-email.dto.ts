@@ -138,4 +138,15 @@ export class CreateEmailDto {
   @IsString()
   @IsOptional()
   codigoVerificacion?: string;
+
+  // Campos específicos para la plantilla sendmailResponser
+  @ApiProperty({ description: 'Número de seguimiento interno', required: false, example: 'INT-2025-001' })
+  @IsString()
+  @IsOptional()
+  interno?: string;
+
+  @ApiProperty({ description: 'Número consecutivo de respuesta', required: false, example: 'RESP-2025-001' })
+  @IsString()
+  @IsOptional()
+  consecutivoRespuesta?: string;
 }
