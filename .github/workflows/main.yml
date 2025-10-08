@@ -63,8 +63,7 @@ jobs:
        contains(fromJson('["MetroNest","main"]'), github.event.pull_request.base.ref))
       || (github.event_name == 'workflow_dispatch' &&
           contains(fromJson('["MetroNest","main"]'), inputs.target_base))
-    container:
-      image: emberstack/openssl:latest
+    
     steps:
       - name: Prepare cas directory
         run: mkdir -p cas
