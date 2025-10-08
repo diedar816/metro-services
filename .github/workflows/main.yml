@@ -22,9 +22,9 @@ env:
   OPENSHIFT_REPOSITORY_SERVER_DEV: ${{ vars.OPENSHIFT_REPOSITORY_SERVER_DEV }}
   OPENSHIFT_REPOSITORY_SERVER_PROD: ${{ vars.OPENSHIFT_REPOSITORY_SERVER_PROD }}
   
-  # OpenShift images
-  OPENSHIFT_REPOSITORY_IMAGE_DEV: ${{ vars.OPENSHIFT_REPOSITORY_IMAGE_DEV || 'metro/metro-nest' }}
-  OPENSHIFT_REPOSITORY_IMAGE_PROD: ${{ vars.OPENSHIFT_REPOSITORY_IMAGE_PROD || 'metro/metro-nest' }}
+  # OpenShift images - FIX: Removed server prefix from image path
+  OPENSHIFT_REPOSITORY_IMAGE_DEV: metro/metro-nest
+  OPENSHIFT_REPOSITORY_IMAGE_PROD: metro/metro-nest
   
   # OpenShift users
   OPENSHIFT_USER_DEV: ${{ vars.OPENSHIFT_USER_DEV }}
@@ -267,6 +267,7 @@ jobs:
           # Always include --add-host
           KANIKO_CMD="$KANIKO_CMD --add-host \"$REG_HOST_FINAL:$REG_IP_FINAL\""
           
+          # FIX: Corrected destination path - no duplicate server prefix
           KANIKO_CMD="$KANIKO_CMD \
             -v \"${{ github.workspace }}:/workspace\" \
             -v \"${{ github.workspace }}/cas:/kaniko/ssl/certs\" \
@@ -439,6 +440,7 @@ jobs:
           # Always include --add-host
           KANIKO_CMD="$KANIKO_CMD --add-host \"$REG_HOST_FINAL:$REG_IP_FINAL\""
           
+          # FIX: Corrected destination path - no duplicate server prefix
           KANIKO_CMD="$KANIKO_CMD \
             -v \"${{ github.workspace }}:/workspace\" \
             -v \"${{ github.workspace }}/cas:/kaniko/ssl/certs\" \
