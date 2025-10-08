@@ -1,25 +1,45 @@
 name: CI/CD MetroNest
 
 on:
-  push:
+  pull_request:
     branches: [MetroNest, main]
   workflow_dispatch:
+    inputs:
+      target_base:
+        description: "Base branch destino (solo para ejecución manual)"
+        required: false
+        default: ""
+        type: choice
+        options:
+          - ""
+          - MetroNest
+          - main
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref }}
   cancel-in-progress: true
 
 env:
-  DOCKER_DIR: ${{ vars.DOCKER_DIR || '.' }}
-  OPENSHIFT_REPOSITORY_SERVER_DEV: ${{ vars.OPENSHIFT_REPOSITORY_SERVER_DEV }}
-  OPENSHIFT_REPOSITORY_SERVER_PROD: ${{ vars.OPENSHIFT_REPOSITORY_SERVER_PROD }}
-  OPENSHIFT_REPOSITORY_IMAGE_DEV: ${{ vars.OPENSHIFT_REPOSITORY_SERVER_DEV }}/metro/metro-nest
-  OPENSHIFT_REPOSITORY_IMAGE_PROD: ${{ vars.OPENSHIFT_REPOSITORY_SERVER_PROD }}/metro/metro-nest
-  OPENSHIFT_SERVER_DEV: ${{ vars.OPENSHIFT_SERVER_DEV }}
-  OPENSHIFT_SERVER_PROD: ${{ vars.OPENSHIFT_SERVER_PROD }}
-  OPENSHIFT_NAMESPACE_DEV: ${{ vars.OPENSHIFT_NAMESPACE_DEV }}
-  OPENSHIFT_NAMESPACE_PROD: ${{ vars.OPENSHIFT_NAMESPACE_PROD }}
+  # Preferir secrets y si no existen, usar vars
+  DOCKER_DIR: ${{ secrets.DOCKER_DIR || vars.DOCKER_DIR || '.' }}
+  OPENSHIFT_REPOSITORY_SERVER_DEV: ${{ secrets.OPENSHIFT_REPOSITORY_SERVER_DEV || vars.OPENSHIFT_REPOSITORY_SERVER_DEV }}
+  OPENSHIFT_REPOSITORY_SERVER_PROD: ${{ secrets.OPENSHIFT_REPOSITORY_SERVER_PROD || vars.OPENSHIFT_REPOSITORY_SERVER_PROD }}
+  OPENSHIFT_REPOSITORY_IMAGE_DEV: ${{ (secrets.OPENSHIFT_REPOSITORY_SERVER_DEV || vars.OPENSHIFT_REPOSITORY_SERVER_DEV) }}/metro/metro-nest
+  OPENSHIFT_REPOSITORY_IMAGE_PROD: ${{ (secrets.OPENSHIFT_REPOSITORY_SERVER_PROD || vars.OPENSHIFT_REPOSITORY_SERVER_PROD) }}/metro/metro-nest
+  OPENSHIFT_SERVER_DEV: ${{ secrets.OPENSHIFT_SERVER_DEV || vars.OPENSHIFT_SERVER_DEV }}
+  OPENSHIFT_SERVER_PROD: ${{ secrets.OPENSHIFT_SERVER_PROD || vars.OPENSHIFT_SERVER_PROD }}
+  OPENSHIFT_NAMESPACE_DEV: ${{ secrets.OPENSHIFT_NAMESPACE_DEV || vars.OPENSHIFT_NAMESPACE_DEV || 'metro' }}
+  OPENSHIFT_NAMESPACE_PROD: ${{ secrets.OPENSHIFT_NAMESPACE_PROD || vars.OPENSHIFT_NAMESPACE_PROD || 'metro' }}
   NAME_IMAGE: MetroNest
+
+  # Credenciales (si existen en secrets; no deben ir en vars)
+  OPENSHIFT_USER_DEV: ${{ secrets.OPENSHIFT_USER_DEV }}
+  OPENSHIFT_TOKEN_DEV: ${{ secrets.OPENSHIFT_TOKEN_DEV }}
+  OPENSHIFT_USER_PROD: ${{ secrets.OPENSHIFT_USER_PROD }}
+  OPENSHIFT_TOKEN_PROD: ${{ secrets.OPENSHIFT_TOKEN_PROD }}
+
+  # Base branch del workflow (PR usa github.base_ref; manual lee input)
+  TARGET_BASE: ${{ github.event_name == 'pull_request' && github.base_ref || (inputs.target_base || '') }}
 
 jobs:
   version_tag:
