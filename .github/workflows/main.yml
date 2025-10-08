@@ -13,7 +13,7 @@ on:
         options: ["", "MetroNest", "main"]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -28,22 +28,21 @@ env:
   OPENSHIFT_NAMESPACE_PROD: ${{ secrets.OPENSHIFT_NAMESPACE_PROD || vars.OPENSHIFT_NAMESPACE_PROD || 'metro' }}
   NAME_IMAGE: MetroNest
 
-  # Credenciales (solo secrets)
+  # Credenciales: siempre en secrets
   OPENSHIFT_USER_DEV: ${{ secrets.OPENSHIFT_USER_DEV }}
   OPENSHIFT_TOKEN_DEV: ${{ secrets.OPENSHIFT_TOKEN_DEV }}
   OPENSHIFT_USER_PROD: ${{ secrets.OPENSHIFT_USER_PROD }}
   OPENSHIFT_TOKEN_PROD: ${{ secrets.OPENSHIFT_TOKEN_PROD }}
 
-  # Rama base del despliegue:
-  # - PR: rama base del pull request
-  # - Manual: input seleccionado
-  TARGET_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref || (inputs.target_base || '') }}
-
 jobs:
   version_tag:
     name: Generate version tag
     runs-on: ubuntu-latest
-    if: contains(fromJson('["MetroNest","main"]'), env.TARGET_BASE)
+    if: >
+      (github.event_name == 'pull_request' &&
+       contains(fromJson('["MetroNest","main"]'), github.event.pull_request.base.ref))
+      || (github.event_name == 'workflow_dispatch' &&
+          contains(fromJson('["MetroNest","main"]'), inputs.target_base))
     steps:
       - uses: actions/checkout@v4
       - name: Generate tag.txt
@@ -60,7 +59,11 @@ jobs:
     name: Fetch OpenShift registry certificates
     runs-on: ubuntu-latest
     needs: [version_tag]
-    if: contains(fromJson('["MetroNest","main"]'), env.TARGET_BASE)
+    if: >
+      (github.event_name == 'pull_request' &&
+       contains(fromJson('["MetroNest","main"]'), github.event.pull_request.base.ref))
+      || (github.event_name == 'workflow_dispatch' &&
+          contains(fromJson('["MetroNest","main"]'), inputs.target_base))
     container:
       image: emberstack/openssl:latest
     steps:
@@ -109,7 +112,9 @@ jobs:
     name: Build & Push DEV image (Kaniko)
     runs-on: ubuntu-latest
     needs: [version_tag, certifications]
-    if: env.TARGET_BASE == 'MetroNest'
+    if: >
+      (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'MetroNest')
+      || (github.event_name == 'workflow_dispatch' && inputs.target_base == 'MetroNest')
     container:
       image: gcr.io/kaniko-project/executor:debug
       options: --user 0
@@ -122,7 +127,7 @@ jobs:
         with:
           name: cas
           path: cas
-      - name: Prepare env and Kaniko auth
+      - name: Build & push (DEV)
         run: |
           set -e
           TAG=$(cat tag.txt)
@@ -131,26 +136,20 @@ jobs:
           mkdir -p /kaniko/.docker /kaniko/ssl/certs
           mv "$GITHUB_WORKSPACE/cas/ca_os_dev.crt" /kaniko/ssl/certs/additional-ca-cert-bundle.crt
           cat > /kaniko/.docker/config.json <<JSON
-          {
-            "auths": {
-              "${OPENSHIFT_REPOSITORY_SERVER_DEV}": {
-                "username": "${OPENSHIFT_USER_DEV}",
-                "password": "${OPENSHIFT_TOKEN_DEV}"
-              }
-            }
-          }
+          { "auths": { "${OPENSHIFT_REPOSITORY_SERVER_DEV}": { "username": "${OPENSHIFT_USER_DEV}", "password": "${OPENSHIFT_TOKEN_DEV}" } } }
           JSON
-          /kaniko/executor \
-            --context "$GITHUB_WORKSPACE/$DOCKER_DIR/" \
-            --dockerfile "$GITHUB_WORKSPACE/$DOCKER_DIR/Dockerfile" \
-            --destination "${OPENSHIFT_REPOSITORY_IMAGE_DEV}:${TAG}"
+          /kaniko/executor --context "$GITHUB_WORKSPACE/$DOCKER_DIR/" \
+                           --dockerfile "$GITHUB_WORKSPACE/$DOCKER_DIR/Dockerfile" \
+                           --destination "${OPENSHIFT_REPOSITORY_IMAGE_DEV}:${TAG}"
           echo "DEV image built with TAG ${TAG}"
 
   deploy_test_oc:
     name: Deploy to DEV (OpenShift)
     runs-on: ubuntu-latest
     needs: [version_tag, build_image_test]
-    if: env.TARGET_BASE == 'MetroNest'
+    if: >
+      (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'MetroNest')
+      || (github.event_name == 'workflow_dispatch' && inputs.target_base == 'MetroNest')
     container:
       image: widerin/openshift-cli:latest
       options: --user 0
@@ -164,9 +163,7 @@ jobs:
           cat > deploy-dev.yml <<'YAML'
           apiVersion: apps/v1
           kind: Deployment
-          metadata:
-            name: metro-nest
-            labels: { app: metro-nest }
+          metadata: { name: metro-nest, labels: { app: metro-nest } }
           spec:
             replicas: 1
             selector: { matchLabels: { app: metro-nest } }
@@ -200,7 +197,6 @@ jobs:
                   - { name: SMTP_FROM_NAME,  valueFrom: { secretKeyRef: { name: metro-nest-secrets, key: SMTP_FROM_NAME } } }
                   - { name: SMTP_SECURE,     valueFrom: { secretKeyRef: { name: metro-nest-secrets, key: SMTP_SECURE } } }
           YAML
-
           cat > service_oc_dev.yml <<'YAML'
           apiVersion: v1
           kind: Service
@@ -209,7 +205,6 @@ jobs:
             selector: { app: metro-nest }
             ports: [ { protocol: TCP, name: http, port: 3007, targetPort: 3007 } ]
           YAML
-
           cat > route_oc_dev.yml <<'YAML'
           apiVersion: route.openshift.io/v1
           kind: Route
@@ -235,7 +230,9 @@ jobs:
     name: Build & Push PROD image (Kaniko)
     runs-on: ubuntu-latest
     needs: [version_tag, certifications]
-    if: env.TARGET_BASE == 'main'
+    if: >
+      (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main')
+      || (github.event_name == 'workflow_dispatch' && inputs.target_base == 'main')
     container:
       image: gcr.io/kaniko-project/executor:debug
       options: --user 0
@@ -248,7 +245,7 @@ jobs:
         with:
           name: cas
           path: cas
-      - name: Prepare env and Kaniko auth
+      - name: Build & push (PROD)
         run: |
           set -e
           TAG=$(cat tag.txt)
@@ -257,26 +254,20 @@ jobs:
           mkdir -p /kaniko/.docker /kaniko/ssl/certs
           mv "$GITHUB_WORKSPACE/cas/ca_os_prod.crt" /kaniko/ssl/certs/additional-ca-cert-bundle.crt
           cat > /kaniko/.docker/config.json <<JSON
-          {
-            "auths": {
-              "${OPENSHIFT_REPOSITORY_SERVER_PROD}": {
-                "username": "${OPENSHIFT_USER_PROD}",
-                "password": "${OPENSHIFT_TOKEN_PROD}"
-              }
-            }
-          }
+          { "auths": { "${OPENSHIFT_REPOSITORY_SERVER_PROD}": { "username": "${OPENSHIFT_USER_PROD}", "password": "${OPENSHIFT_TOKEN_PROD}" } } }
           JSON
-          /kaniko/executor \
-            --context "$GITHUB_WORKSPACE/$DOCKER_DIR/" \
-            --dockerfile "$GITHUB_WORKSPACE/$DOCKER_DIR/Dockerfile" \
-            --destination "${OPENSHIFT_REPOSITORY_IMAGE_PROD}:${TAG}"
+          /kaniko/executor --context "$GITHUB_WORKSPACE/$DOCKER_DIR/" \
+                           --dockerfile "$GITHUB_WORKSPACE/$DOCKER_DIR/Dockerfile" \
+                           --destination "${OPENSHIFT_REPOSITORY_IMAGE_PROD}:${TAG}"
           echo "PROD image built with TAG ${TAG}"
 
   deploy_prod_oc:
     name: Deploy to PROD (OpenShift)
     runs-on: ubuntu-latest
     needs: [version_tag, build_image_prod]
-    if: env.TARGET_BASE == 'main'
+    if: >
+      (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main')
+      || (github.event_name == 'workflow_dispatch' && inputs.target_base == 'main')
     container:
       image: widerin/openshift-cli:latest
       options: --user 0
@@ -324,7 +315,6 @@ jobs:
                   - { name: SMTP_FROM_NAME,  valueFrom: { secretKeyRef: { name: metro-nest-secrets, key: SMTP_FROM_NAME } } }
                   - { name: SMTP_SECURE,     valueFrom: { secretKeyRef: { name: metro-nest-secrets, key: SMTP_SECURE } } }
           YAML
-
           cat > service_oc_prod.yml <<'YAML'
           apiVersion: v1
           kind: Service
@@ -333,7 +323,6 @@ jobs:
             selector: { app: metro-nest }
             ports: [ { protocol: TCP, name: http, port: 3007, targetPort: 3007 } ]
           YAML
-
           cat > route_oc_prod.yml <<'YAML'
           apiVersion: route.openshift.io/v1
           kind: Route
@@ -345,7 +334,6 @@ jobs:
             port: { targetPort: 3007 }
             wildcardPolicy: None
           YAML
-
           # Placeholder opcional
           cat > secret_oc_prod.yml <<'YAML'
           apiVersion: v1
