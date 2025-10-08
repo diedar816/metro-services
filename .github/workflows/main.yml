@@ -41,58 +41,58 @@ jobs:
           path: tag.txt
           retention-days: 1
 
-    certifications:
-      name: Fetch OpenShift registry certificates
-      runs-on: ubuntu-latest
-      needs: [version_tag]
-      if: contains(fromJson('["refs/heads/MetroNest","refs/heads/main"]'), github.ref)
-      container:
-        image: emberstack/openssl:latest
-      steps:
-        - name: Prepare cas directory
-          run: mkdir -p cas
+  certifications:
+    name: Fetch OpenShift registry certificates
+    runs-on: ubuntu-latest
+    needs: [version_tag]
+    if: contains(fromJson('["refs/heads/MetroNest","refs/heads/main"]'), github.ref)
+    container:
+      image: emberstack/openssl:latest
+    steps:
+      - name: Prepare cas directory
+        run: mkdir -p cas
 
-        # DEV: materializa CA desde secret si existe; si no, intenta con SNI
-        - name: DEV CA (secret or SNI fetch)
-          shell: bash
-          run: |
-            set -euo pipefail
-            if [[ -n "${{ secrets.OPENSHIFT_CA_DEV_PEM }}" ]]; then
-              # Acepta PEM plano o base64
-              printf "%s" "${{ secrets.OPENSHIFT_CA_DEV_PEM }}" | base64 -d > cas/ca_os_dev.crt 2>/dev/null || \
-              printf "%s" "${{ secrets.OPENSHIFT_CA_DEV_PEM }}" > cas/ca_os_dev.crt
-            else
-              HOST="$OPENSHIFT_REPOSITORY_SERVER_DEV"
-              SNI="${HOST%%:*}"  # host sin puerto
-              echo | openssl s_client -connect "$HOST" -servername "$SNI" -showcerts 2>/dev/null \
-              | awk 'BEGIN{p=0} /-----BEGIN CERTIFICATE-----/{p=1} p; /-----END CERTIFICATE-----/{exit}' \
-              > cas/ca_os_dev.crt
-            fi
-            grep -q "BEGIN CERTIFICATE" cas/ca_os_dev.crt || { echo "DEV CA not found. Provide OPENSHIFT_CA_DEV_PEM or run on a network that can reach $OPENSHIFT_REPOSITORY_SERVER_DEV"; exit 1; }
+      # DEV: materializa CA desde secret si existe; si no, intenta con SNI
+      - name: DEV CA (secret or SNI fetch)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "${{ secrets.OPENSHIFT_CA_DEV_PEM }}" ]]; then
+            # Acepta PEM plano o base64
+            printf "%s" "${{ secrets.OPENSHIFT_CA_DEV_PEM }}" | base64 -d > cas/ca_os_dev.crt 2>/dev/null || \
+            printf "%s" "${{ secrets.OPENSHIFT_CA_DEV_PEM }}" > cas/ca_os_dev.crt
+          else
+            HOST="$OPENSHIFT_REPOSITORY_SERVER_DEV"
+            SNI="${HOST%%:*}"  # host sin puerto
+            echo | openssl s_client -connect "$HOST" -servername "$SNI" -showcerts 2>/dev/null \
+            | awk 'BEGIN{p=0} /-----BEGIN CERTIFICATE-----/{p=1} p; /-----END CERTIFICATE-----/{exit}' \
+            > cas/ca_os_dev.crt
+          fi
+          grep -q "BEGIN CERTIFICATE" cas/ca_os_dev.crt || { echo "DEV CA not found. Provide OPENSHIFT_CA_DEV_PEM or run on a network that can reach $OPENSHIFT_REPOSITORY_SERVER_DEV"; exit 1; }
 
-        # PROD: igual lógica
-        - name: PROD CA (secret or SNI fetch)
-          shell: bash
-          run: |
-            set -euo pipefail
-            if [[ -n "${{ secrets.OPENSHIFT_CA_PROD_PEM }}" ]]; then
-              printf "%s" "${{ secrets.OPENSHIFT_CA_PROD_PEM }}" | base64 -d > cas/ca_os_prod.crt 2>/dev/null || \
-              printf "%s" "${{ secrets.OPENSHIFT_CA_PROD_PEM }}" > cas/ca_os_prod.crt
-            else
-              HOST="$OPENSHIFT_REPOSITORY_SERVER_PROD"
-              SNI="${HOST%%:*}"
-              echo | openssl s_client -connect "$HOST" -servername "$SNI" -showcerts 2>/dev/null \
-              | awk 'BEGIN{p=0} /-----BEGIN CERTIFICATE-----/{p=1} p; /-----END CERTIFICATE-----/{exit}' \
-              > cas/ca_os_prod.crt
-            fi
-            grep -q "BEGIN CERTIFICATE" cas/ca_os_prod.crt || { echo "PROD CA not found. Provide OPENSHIFT_CA_PROD_PEM or run on a network that can reach $OPENSHIFT_REPOSITORY_SERVER_PROD"; exit 1; }
+      # PROD: igual lógica
+      - name: PROD CA (secret or SNI fetch)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "${{ secrets.OPENSHIFT_CA_PROD_PEM }}" ]]; then
+            printf "%s" "${{ secrets.OPENSHIFT_CA_PROD_PEM }}" | base64 -d > cas/ca_os_prod.crt 2>/dev/null || \
+            printf "%s" "${{ secrets.OPENSHIFT_CA_PROD_PEM }}" > cas/ca_os_prod.crt
+          else
+            HOST="$OPENSHIFT_REPOSITORY_SERVER_PROD"
+            SNI="${HOST%%:*}"
+            echo | openssl s_client -connect "$HOST" -servername "$SNI" -showcerts 2>/dev/null \
+            | awk 'BEGIN{p=0} /-----BEGIN CERTIFICATE-----/{p=1} p; /-----END CERTIFICATE-----/{exit}' \
+            > cas/ca_os_prod.crt
+          fi
+          grep -q "BEGIN CERTIFICATE" cas/ca_os_prod.crt || { echo "PROD CA not found. Provide OPENSHIFT_CA_PROD_PEM or run on a network that can reach $OPENSHIFT_REPOSITORY_SERVER_PROD"; exit 1; }
 
-        - name: Upload cas artifact
-          uses: actions/upload-artifact@v4
-          with:
-            name: cas
-            path: cas
-            retention-days: 1
+      - name: Upload cas artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cas
+          path: cas
+          retention-days: 1
 
 
   build_image_test:
