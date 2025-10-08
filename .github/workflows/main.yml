@@ -1,54 +1,34 @@
 name: CI/CD MetroNest
 
 on:
-  pull_request:
+  push:
     branches: [MetroNest, main]
   workflow_dispatch:
-    inputs:
-      target_base:
-        description: "Base branch destino (solo para ejecución manual)"
-        required: false
-        default: ""
-        type: choice
-        options:
-          - ""
-          - MetroNest
-          - main
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
-  # Preferir secrets y si no existen, usar vars
   DOCKER_DIR: ${{ secrets.DOCKER_DIR || vars.DOCKER_DIR || '.' }}
   OPENSHIFT_REPOSITORY_SERVER_DEV: ${{ secrets.OPENSHIFT_REPOSITORY_SERVER_DEV || vars.OPENSHIFT_REPOSITORY_SERVER_DEV }}
   OPENSHIFT_REPOSITORY_SERVER_PROD: ${{ secrets.OPENSHIFT_REPOSITORY_SERVER_PROD || vars.OPENSHIFT_REPOSITORY_SERVER_PROD }}
-  OPENSHIFT_REPOSITORY_IMAGE_DEV: ${{ (secrets.OPENSHIFT_REPOSITORY_SERVER_DEV || vars.OPENSHIFT_REPOSITORY_SERVER_DEV) }}/metro/metro-nest
-  OPENSHIFT_REPOSITORY_IMAGE_PROD: ${{ (secrets.OPENSHIFT_REPOSITORY_SERVER_PROD || vars.OPENSHIFT_REPOSITORY_SERVER_PROD) }}/metro/metro-nest
+  OPENSHIFT_REPOSITORY_IMAGE_DEV: ${{ secrets.OPENSHIFT_REPOSITORY_SERVER_DEV || vars.OPENSHIFT_REPOSITORY_SERVER_DEV }}/metro/metro-nest
+  OPENSHIFT_REPOSITORY_IMAGE_PROD: ${{ secrets.OPENSHIFT_REPOSITORY_SERVER_PROD || vars.OPENSHIFT_REPOSITORY_SERVER_PROD }}/metro/metro-nest
   OPENSHIFT_SERVER_DEV: ${{ secrets.OPENSHIFT_SERVER_DEV || vars.OPENSHIFT_SERVER_DEV }}
   OPENSHIFT_SERVER_PROD: ${{ secrets.OPENSHIFT_SERVER_PROD || vars.OPENSHIFT_SERVER_PROD }}
-  OPENSHIFT_NAMESPACE_DEV: ${{ secrets.OPENSHIFT_NAMESPACE_DEV || vars.OPENSHIFT_NAMESPACE_DEV || 'metro' }}
-  OPENSHIFT_NAMESPACE_PROD: ${{ secrets.OPENSHIFT_NAMESPACE_PROD || vars.OPENSHIFT_NAMESPACE_PROD || 'metro' }}
+  OPENSHIFT_NAMESPACE_DEV: ${{ secrets.OPENSHIFT_NAMESPACE_DEV || vars.OPENSHIFT_NAMESPACE_DEV }}
+  OPENSHIFT_NAMESPACE_PROD: ${{ secrets.OPENSHIFT_NAMESPACE_PROD || vars.OPENSHIFT_NAMESPACE_PROD }}
   NAME_IMAGE: MetroNest
-
-  # Credenciales (si existen en secrets; no deben ir en vars)
-  OPENSHIFT_USER_DEV: ${{ secrets.OPENSHIFT_USER_DEV }}
-  OPENSHIFT_TOKEN_DEV: ${{ secrets.OPENSHIFT_TOKEN_DEV }}
-  OPENSHIFT_USER_PROD: ${{ secrets.OPENSHIFT_USER_PROD }}
-  OPENSHIFT_TOKEN_PROD: ${{ secrets.OPENSHIFT_TOKEN_PROD }}
-
-  # Base branch del workflow (PR usa github.base_ref; manual lee input)
-  TARGET_BASE: ${{ github.event_name == 'pull_request' && github.base_ref || (inputs.target_base || '') }}
 
 jobs:
   version_tag:
     name: Generate version tag
     runs-on: ubuntu-latest
-    # Solo si TARGET_BASE es MetroNest o main (PR o manual con input)
-    if: contains(fromJson('["MetroNest","main"]'), env.TARGET_BASE)
+    if: contains(fromJson('["refs/heads/MetroNest","refs/heads/main"]'), github.ref)
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
       - name: Generate tag.txt
         run: |
           date +%y.%m.%d.%H.%M > tag.txt
@@ -65,7 +45,7 @@ jobs:
     name: Fetch OpenShift registry certificates
     runs-on: ubuntu-latest
     needs: [version_tag]
-    if: contains(fromJson('["MetroNest","main"]'), env.TARGET_BASE)
+    if: contains(fromJson('["refs/heads/MetroNest","refs/heads/main"]'), github.ref)
     container:
       image: emberstack/openssl:latest
     steps:
@@ -92,20 +72,26 @@ jobs:
     name: Build & Push DEV image (Kaniko)
     runs-on: ubuntu-latest
     needs: [version_tag, certifications]
-    if: env.TARGET_BASE == 'MetroNest'
+    if: github.ref == 'refs/heads/MetroNest'
     container:
       image: gcr.io/kaniko-project/executor:debug
       options: --user 0
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download tag
+        uses: actions/download-artifact@v4
         with:
           name: tag
-      - uses: actions/download-artifact@v4
+      - name: Download certs
+        uses: actions/download-artifact@v4
         with:
           name: cas
           path: cas
       - name: Prepare env and Kaniko auth
+        env:
+          OPENSHIFT_USER_DEV: ${{ secrets.OPENSHIFT_USER_DEV }}
+          OPENSHIFT_TOKEN_DEV: ${{ secrets.OPENSHIFT_TOKEN_DEV }}
         run: |
           set -e
           TAG=$(cat tag.txt)
@@ -129,20 +115,22 @@ jobs:
           /kaniko/executor \
             --context "$GITHUB_WORKSPACE/$DOCKER_DIR/" \
             --dockerfile "$GITHUB_WORKSPACE/$DOCKER_DIR/Dockerfile" \
-            --destination "${OPENSHIFT_REPOSITORY_IMAGE_DEV}:${TAG}"
-          echo "DEV image built with TAG ${TAG}"
+            --destination "${OPENSHIFT_REPOSITORY_IMAGE_DEV}:$(cat $GITHUB_WORKSPACE/tag.txt)"
+          echo "DEV image built with TAG $(cat $GITHUB_WORKSPACE/tag.txt)"
 
   deploy_test_oc:
     name: Deploy to DEV (OpenShift)
     runs-on: ubuntu-latest
     needs: [version_tag, build_image_test]
-    if: env.TARGET_BASE == 'MetroNest'
+    if: github.ref == 'refs/heads/MetroNest'
     container:
       image: widerin/openshift-cli:latest
       options: --user 0
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download tag
+        uses: actions/download-artifact@v4
         with:
           name: tag
       - name: Generate manifests (DEV)
@@ -251,6 +239,8 @@ jobs:
             wildcardPolicy: None
           YAML
       - name: Replace TAG and apply (DEV)
+        env:
+          OPENSHIFT_TOKEN_DEV: ${{ secrets.OPENSHIFT_TOKEN_DEV }}
         run: |
           TAG=$(cat tag.txt)
           oc login --token="${OPENSHIFT_TOKEN_DEV}" --server="${OPENSHIFT_SERVER_DEV}" --insecure-skip-tls-verify=true
@@ -264,20 +254,26 @@ jobs:
     name: Build & Push PROD image (Kaniko)
     runs-on: ubuntu-latest
     needs: [version_tag, certifications]
-    if: env.TARGET_BASE == 'main'
+    if: github.ref == 'refs/heads/main'
     container:
       image: gcr.io/kaniko-project/executor:debug
       options: --user 0
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download tag
+        uses: actions/download-artifact@v4
         with:
           name: tag
-      - uses: actions/download-artifact@v4
+      - name: Download certs
+        uses: actions/download-artifact@v4
         with:
           name: cas
           path: cas
       - name: Prepare env and Kaniko auth
+        env:
+          OPENSHIFT_USER_PROD: ${{ secrets.OPENSHIFT_USER_PROD }}
+          OPENSHIFT_TOKEN_PROD: ${{ secrets.OPENSHIFT_TOKEN_PROD }}
         run: |
           set -e
           TAG=$(cat tag.txt)
@@ -301,20 +297,22 @@ jobs:
           /kaniko/executor \
             --context "$GITHUB_WORKSPACE/$DOCKER_DIR/" \
             --dockerfile "$GITHUB_WORKSPACE/$DOCKER_DIR/Dockerfile" \
-            --destination "${OPENSHIFT_REPOSITORY_IMAGE_PROD}:${TAG}"
-          echo "PROD image built with TAG ${TAG}"
+            --destination "${OPENSHIFT_REPOSITORY_IMAGE_PROD}:$(cat $GITHUB_WORKSPACE/tag.txt)"
+          echo "PROD image built with TAG $(cat $GITHUB_WORKSPACE/tag.txt)"
 
   deploy_prod_oc:
     name: Deploy to PROD (OpenShift)
     runs-on: ubuntu-latest
     needs: [version_tag, build_image_prod]
-    if: env.TARGET_BASE == 'main'
+    if: github.ref == 'refs/heads/main'
     container:
       image: widerin/openshift-cli:latest
       options: --user 0
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download tag
+        uses: actions/download-artifact@v4
         with:
           name: tag
       - name: Generate manifests (PROD)
@@ -423,7 +421,7 @@ jobs:
             wildcardPolicy: None
           YAML
 
-          # Placeholder si necesitas materializar el Secret en PROD vía GitOps/oc
+          # Si tienes secretos/recursos adicionales en PROD:
           cat > secret_oc_prod.yml <<'YAML'
           apiVersion: v1
           kind: Secret
@@ -434,6 +432,8 @@ jobs:
           data: {}
           YAML
       - name: Replace TAG and apply (PROD)
+        env:
+          OPENSHIFT_TOKEN_PROD: ${{ secrets.OPENSHIFT_TOKEN_PROD }}
         run: |
           TAG=$(cat tag.txt)
           oc login --token="${OPENSHIFT_TOKEN_PROD}" --server="${OPENSHIFT_SERVER_PROD}" --insecure-skip-tls-verify=true
