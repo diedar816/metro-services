@@ -113,33 +113,52 @@ jobs:
     if: >
       (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'MetroNest')
       || (github.event_name == 'workflow_dispatch' && inputs.target_base == 'MetroNest')
-    container:
-      image: gcr.io/kaniko-project/executor:debug
-      options: --user 0
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           name: tag
+
       - uses: actions/download-artifact@v4
         with:
           name: cas
           path: cas
-      - name: Build & push (DEV)
+
+      - name: Build docker auth config
+        shell: bash
         run: |
-          set -e
-          TAG=$(cat tag.txt)
+          set -euo pipefail
+          cat > .kaniko_docker_config.json <<JSON
+          { "auths": { "${OPENSHIFT_REPOSITORY_SERVER_DEV}": {
+              "username": "${OPENSHIFT_USER_DEV}",
+              "password": "${OPENSHIFT_TOKEN_DEV}"
+          } } }
+          JSON
+
+      - name: Build & push (DEV) with Kaniko
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="$(cat tag.txt)"
+          # prepare .env
           cd "$DOCKER_DIR"
           rm -f .env && cp .env_qa .env
-          mkdir -p /kaniko/.docker /kaniko/ssl/certs
-          mv "$GITHUB_WORKSPACE/cas/ca_os_dev.crt" /kaniko/ssl/certs/additional-ca-cert-bundle.crt
-          cat > /kaniko/.docker/config.json <<JSON
-          { "auths": { "${OPENSHIFT_REPOSITORY_SERVER_DEV}": { "username": "${OPENSHIFT_USER_DEV}", "password": "${OPENSHIFT_TOKEN_DEV}" } } }
-          JSON
-          /kaniko/executor --context "$GITHUB_WORKSPACE/$DOCKER_DIR/" \
-                           --dockerfile "$GITHUB_WORKSPACE/$DOCKER_DIR/Dockerfile" \
-                           --destination "${OPENSHIFT_REPOSITORY_IMAGE_DEV}:${TAG}"
+          cd "$GITHUB_WORKSPACE"
+
+          docker run --rm \
+            -u $(id -u):$(id -g) \
+            -v "$PWD":/workspace \
+            -v "$PWD/.kaniko_docker_config.json":/kaniko/.docker/config.json:ro \
+            -v "$PWD/cas/ca_os_dev.crt":/kaniko/ssl/certs/additional-ca-cert-bundle.crt:ro \
+            gcr.io/kaniko-project/executor:debug \
+            /kaniko/executor \
+              --context /workspace/"$DOCKER_DIR"/ \
+              --dockerfile /workspace/"$DOCKER_DIR"/Dockerfile \
+              --destination "${OPENSHIFT_REPOSITORY_IMAGE_DEV}:${TAG}"
+
           echo "DEV image built with TAG ${TAG}"
+
 
   deploy_test_oc:
     name: Deploy to DEV (OpenShift)
@@ -231,29 +250,39 @@ jobs:
     if: >
       (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main')
       || (github.event_name == 'workflow_dispatch' && inputs.target_base == 'main')
-    container:
-      image: gcr.io/kaniko-project/executor:debug
-      options: --user 0
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           name: tag
+
       - uses: actions/download-artifact@v4
         with:
           name: cas
           path: cas
-      - name: Build & push (PROD)
+
+      - name: Build docker auth config
+        shell: bash
         run: |
-          set -e
-          TAG=$(cat tag.txt)
+          set -euo pipefail
+          cat > .kaniko_docker_config.json <<JSON
+          { "auths": { "${OPENSHIFT_REPOSITORY_SERVER_PROD}": {
+              "username": "${OPENSHIFT_USER_PROD}",
+              "password": "${OPENSHIFT_TOKEN_PROD}"
+          } } }
+          JSON
+
+      - name: Build & push (PROD) with Kaniko
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="$(cat tag.txt)"
+          # prepare .env
           cd "$DOCKER_DIR"
           rm -f .env && cp .env_prod .env
-          mkdir -p /kaniko/.docker /kaniko/ssl/certs
-          mv "$GITHUB_WORKSPACE/cas/ca_os_prod.crt" /kaniko/ssl/certs/additional-ca-cert-bundle.crt
-          cat > /kaniko/.docker/config.json <<JSON
-          { "auths": { "${OPENSHIFT_REPOSITORY_SERVER_PROD}": { "username": "${OPENSHIFT_USER_PROD}", "password": "${OPENSHIFT_TOKEN_PROD}" } } }
-          JSON
+          cd "$GITHUB_WORKSPACE"
+
           docker run --rm \
             -u $(id -u):$(id -g) \
             -v "$PWD":/workspace \
@@ -264,7 +293,9 @@ jobs:
               --context /workspace/"$DOCKER_DIR"/ \
               --dockerfile /workspace/"$DOCKER_DIR"/Dockerfile \
               --destination "${OPENSHIFT_REPOSITORY_IMAGE_PROD}:${TAG}"
+
           echo "PROD image built with TAG ${TAG}"
+
 
   deploy_prod_oc:
     name: Deploy to PROD (OpenShift)
