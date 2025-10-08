@@ -231,48 +231,31 @@ jobs:
     if: >
       (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main')
       || (github.event_name == 'workflow_dispatch' && inputs.target_base == 'main')
+    container:
+      image: gcr.io/kaniko-project/executor:debug
+      options: --user 0
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/download-artifact@v4
         with:
           name: tag
-
       - uses: actions/download-artifact@v4
         with:
           name: cas
           path: cas
-
-      - name: Build docker auth config
-        shell: bash
+      - name: Build & push (PROD)
         run: |
-          set -euo pipefail
-          cat > .kaniko_docker_config.json <<JSON
-          { "auths": { "${OPENSHIFT_REPOSITORY_SERVER_PROD}": {
-              "username": "${OPENSHIFT_USER_PROD}",
-              "password": "${OPENSHIFT_TOKEN_PROD}"
-          } } }
-          JSON
-          echo "Docker auth config ready"
-
-      - name: Build & push (PROD) with Kaniko
-        shell: bash
-        env:
-          DOCKER_DIR: ${{ env.DOCKER_DIR }}
-          OPENSHIFT_REPOSITORY_IMAGE_PROD: ${{ env.OPENSHIFT_REPOSITORY_IMAGE_PROD }}
-        run: |
-          set -euo pipefail
-          TAG="$(cat tag.txt)"
-          # Prepara .env de producción
+          set -e
+          TAG=$(cat tag.txt)
           cd "$DOCKER_DIR"
           rm -f .env && cp .env_prod .env
-          cd "$GITHUB_WORKSPACE"
-
-          # Ejecuta Kaniko dentro de un contenedor, montando:
-          # - el workspace
-          # - el CA de PROD en la ruta esperada por Kaniko
-          # - el docker config con credenciales al registry
+          mkdir -p /kaniko/.docker /kaniko/ssl/certs
+          mv "$GITHUB_WORKSPACE/cas/ca_os_prod.crt" /kaniko/ssl/certs/additional-ca-cert-bundle.crt
+          cat > /kaniko/.docker/config.json <<JSON
+          { "auths": { "${OPENSHIFT_REPOSITORY_SERVER_PROD}": { "username": "${OPENSHIFT_USER_PROD}", "password": "${OPENSHIFT_TOKEN_PROD}" } } }
+          JSON
           docker run --rm \
+            -u $(id -u):$(id -g) \
             -v "$PWD":/workspace \
             -v "$PWD/.kaniko_docker_config.json":/kaniko/.docker/config.json:ro \
             -v "$PWD/cas/ca_os_prod.crt":/kaniko/ssl/certs/additional-ca-cert-bundle.crt:ro \
@@ -281,9 +264,7 @@ jobs:
               --context /workspace/"$DOCKER_DIR"/ \
               --dockerfile /workspace/"$DOCKER_DIR"/Dockerfile \
               --destination "${OPENSHIFT_REPOSITORY_IMAGE_PROD}:${TAG}"
-
           echo "PROD image built with TAG ${TAG}"
-
 
   deploy_prod_oc:
     name: Deploy to PROD (OpenShift)
