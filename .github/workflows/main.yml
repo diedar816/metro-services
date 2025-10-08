@@ -37,12 +37,12 @@ env:
   REG_IP_PROD: ${{ vars.REG_IP_PROD }}
   
   # Deployment names
-  DEPLOYMENT_NAME_DEV: ${{ vars.DEPLOYMENT_NAME_DEV || 'metro-nest-dev' }}
-  DEPLOYMENT_NAME_PROD: ${{ vars.DEPLOYMENT_NAME_PROD || 'metro-nest-prod' }}
+  DEPLOYMENT_NAME_DEV: ${{ vars.DEPLOYMENT_NAME_DEV || 'metro-nest' }}
+  DEPLOYMENT_NAME_PROD: ${{ vars.DEPLOYMENT_NAME_PROD || 'metro-nest' }}
   
   # App labels
-  APP_LABEL_DEV: ${{ vars.APP_LABEL_DEV || 'metro-nest-dev' }}
-  APP_LABEL_PROD: ${{ vars.APP_LABEL_PROD || 'metro-nest-prod' }}
+  APP_LABEL_DEV: ${{ vars.APP_LABEL_DEV || 'metro-nest' }}
+  APP_LABEL_PROD: ${{ vars.APP_LABEL_PROD || 'metro-nest' }}
   
   # Namespaces
   OPENSHIFT_NAMESPACE_DEV: ${{ vars.OPENSHIFT_NAMESPACE_DEV || 'metro' }}
