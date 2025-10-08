@@ -45,8 +45,8 @@ env:
   APP_LABEL_PROD: ${{ vars.APP_LABEL_PROD || 'metro-nest-prod' }}
   
   # Namespaces
-  OPENSHIFT_NAMESPACE_DEV: ${{ vars.OPENSHIFT_NAMESPACE_DEV || 'metro-dev' }}
-  OPENSHIFT_NAMESPACE_PROD: ${{ vars.OPENSHIFT_NAMESPACE_PROD || 'metro-prod' }}
+  OPENSHIFT_NAMESPACE_DEV: ${{ vars.OPENSHIFT_NAMESPACE_DEV || 'metro' }}
+  OPENSHIFT_NAMESPACE_PROD: ${{ vars.OPENSHIFT_NAMESPACE_PROD || 'metro' }}
   
   # Kaniko configuration
   KANIKO_VERBOSITY: ${{ vars.KANIKO_VERBOSITY || 'info' }}
