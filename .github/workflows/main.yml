@@ -45,10 +45,10 @@ jobs:
   version_tag:
     name: Generate version tag
     runs-on: ubuntu-latest
-    if: contains(fromJson('["refs/heads/MetroNest","refs/heads/main"]'), github.ref)
+    # Solo si TARGET_BASE es MetroNest o main (PR o manual con input)
+    if: contains(fromJson('["MetroNest","main"]'), env.TARGET_BASE)
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
       - name: Generate tag.txt
         run: |
           date +%y.%m.%d.%H.%M > tag.txt
@@ -65,7 +65,7 @@ jobs:
     name: Fetch OpenShift registry certificates
     runs-on: ubuntu-latest
     needs: [version_tag]
-    if: contains(fromJson('["refs/heads/MetroNest","refs/heads/main"]'), github.ref)
+    if: contains(fromJson('["MetroNest","main"]'), env.TARGET_BASE)
     container:
       image: emberstack/openssl:latest
     steps:
@@ -92,26 +92,20 @@ jobs:
     name: Build & Push DEV image (Kaniko)
     runs-on: ubuntu-latest
     needs: [version_tag, certifications]
-    if: github.ref == 'refs/heads/MetroNest'
+    if: env.TARGET_BASE == 'MetroNest'
     container:
       image: gcr.io/kaniko-project/executor:debug
       options: --user 0
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Download tag
-        uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: tag
-      - name: Download certs
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: cas
           path: cas
       - name: Prepare env and Kaniko auth
-        env:
-          OPENSHIFT_USER_DEV: ${{ secrets.OPENSHIFT_USER_DEV }}
-          OPENSHIFT_TOKEN_DEV: ${{ secrets.OPENSHIFT_TOKEN_DEV }}
         run: |
           set -e
           TAG=$(cat tag.txt)
@@ -135,22 +129,20 @@ jobs:
           /kaniko/executor \
             --context "$GITHUB_WORKSPACE/$DOCKER_DIR/" \
             --dockerfile "$GITHUB_WORKSPACE/$DOCKER_DIR/Dockerfile" \
-            --destination "${OPENSHIFT_REPOSITORY_IMAGE_DEV}:$(cat $GITHUB_WORKSPACE/tag.txt)"
-          echo "DEV image built with TAG $(cat $GITHUB_WORKSPACE/tag.txt)"
+            --destination "${OPENSHIFT_REPOSITORY_IMAGE_DEV}:${TAG}"
+          echo "DEV image built with TAG ${TAG}"
 
   deploy_test_oc:
     name: Deploy to DEV (OpenShift)
     runs-on: ubuntu-latest
     needs: [version_tag, build_image_test]
-    if: github.ref == 'refs/heads/MetroNest'
+    if: env.TARGET_BASE == 'MetroNest'
     container:
       image: widerin/openshift-cli:latest
       options: --user 0
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Download tag
-        uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: tag
       - name: Generate manifests (DEV)
@@ -259,8 +251,6 @@ jobs:
             wildcardPolicy: None
           YAML
       - name: Replace TAG and apply (DEV)
-        env:
-          OPENSHIFT_TOKEN_DEV: ${{ secrets.OPENSHIFT_TOKEN_DEV }}
         run: |
           TAG=$(cat tag.txt)
           oc login --token="${OPENSHIFT_TOKEN_DEV}" --server="${OPENSHIFT_SERVER_DEV}" --insecure-skip-tls-verify=true
@@ -274,26 +264,20 @@ jobs:
     name: Build & Push PROD image (Kaniko)
     runs-on: ubuntu-latest
     needs: [version_tag, certifications]
-    if: github.ref == 'refs/heads/main'
+    if: env.TARGET_BASE == 'main'
     container:
       image: gcr.io/kaniko-project/executor:debug
       options: --user 0
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Download tag
-        uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: tag
-      - name: Download certs
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: cas
           path: cas
       - name: Prepare env and Kaniko auth
-        env:
-          OPENSHIFT_USER_PROD: ${{ secrets.OPENSHIFT_USER_PROD }}
-          OPENSHIFT_TOKEN_PROD: ${{ secrets.OPENSHIFT_TOKEN_PROD }}
         run: |
           set -e
           TAG=$(cat tag.txt)
@@ -317,22 +301,20 @@ jobs:
           /kaniko/executor \
             --context "$GITHUB_WORKSPACE/$DOCKER_DIR/" \
             --dockerfile "$GITHUB_WORKSPACE/$DOCKER_DIR/Dockerfile" \
-            --destination "${OPENSHIFT_REPOSITORY_IMAGE_PROD}:$(cat $GITHUB_WORKSPACE/tag.txt)"
-          echo "PROD image built with TAG $(cat $GITHUB_WORKSPACE/tag.txt)"
+            --destination "${OPENSHIFT_REPOSITORY_IMAGE_PROD}:${TAG}"
+          echo "PROD image built with TAG ${TAG}"
 
   deploy_prod_oc:
     name: Deploy to PROD (OpenShift)
     runs-on: ubuntu-latest
     needs: [version_tag, build_image_prod]
-    if: github.ref == 'refs/heads/main'
+    if: env.TARGET_BASE == 'main'
     container:
       image: widerin/openshift-cli:latest
       options: --user 0
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Download tag
-        uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: tag
       - name: Generate manifests (PROD)
@@ -441,7 +423,7 @@ jobs:
             wildcardPolicy: None
           YAML
 
-          # Si tienes secretos/recursos adicionales en PROD:
+          # Placeholder si necesitas materializar el Secret en PROD vía GitOps/oc
           cat > secret_oc_prod.yml <<'YAML'
           apiVersion: v1
           kind: Secret
@@ -452,8 +434,6 @@ jobs:
           data: {}
           YAML
       - name: Replace TAG and apply (PROD)
-        env:
-          OPENSHIFT_TOKEN_PROD: ${{ secrets.OPENSHIFT_TOKEN_PROD }}
         run: |
           TAG=$(cat tag.txt)
           oc login --token="${OPENSHIFT_TOKEN_PROD}" --server="${OPENSHIFT_SERVER_PROD}" --insecure-skip-tls-verify=true
