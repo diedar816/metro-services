@@ -1,0 +1,503 @@
+name: CI/CD Metro Nest
+
+on:
+  pull_request:
+    branches: [MetroNest, main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-pr-${{ github.event.number }}
+  cancel-in-progress: true
+
+env:
+  # Docker configuration
+  DOCKER_DIR: ${{ vars.DOCKER_DIR || '.' }}
+  NAME_IMAGE: MetroNest
+  
+  # OpenShift servers
+  OPENSHIFT_SERVER_DEV: ${{ vars.OPENSHIFT_SERVER_DEV }}
+  OPENSHIFT_SERVER_PROD: ${{ vars.OPENSHIFT_SERVER_PROD }}
+  
+  # OpenShift repositories
+  OPENSHIFT_REPOSITORY_SERVER_DEV: ${{ vars.OPENSHIFT_REPOSITORY_SERVER_DEV }}
+  OPENSHIFT_REPOSITORY_SERVER_PROD: ${{ vars.OPENSHIFT_REPOSITORY_SERVER_PROD }}
+  
+  # OpenShift images - FIX: Removed server prefix from image path
+  OPENSHIFT_REPOSITORY_IMAGE_DEV: metro/metro-nest
+  OPENSHIFT_REPOSITORY_IMAGE_PROD: metro/metro-nest
+  
+  # OpenShift users
+  OPENSHIFT_USER_DEV: ${{ vars.OPENSHIFT_USER_DEV }}
+  OPENSHIFT_USER_PROD: ${{ vars.OPENSHIFT_USER_PROD }}
+  
+  # Registry configuration
+  REG_HOST_DEV: ${{ vars.REG_HOST_DEV }}
+  REG_IP_DEV: ${{ vars.REG_IP_DEV }}
+  REG_HOST_PROD: ${{ vars.REG_HOST_PROD }}
+  REG_IP_PROD: ${{ vars.REG_IP_PROD }}
+  
+  # Deployment names
+  DEPLOYMENT_NAME_DEV: ${{ vars.DEPLOYMENT_NAME_DEV || 'metro-nest-dev' }}
+  DEPLOYMENT_NAME_PROD: ${{ vars.DEPLOYMENT_NAME_PROD || 'metro-nest-prod' }}
+  
+  # App labels
+  APP_LABEL_DEV: ${{ vars.APP_LABEL_DEV || 'metro-nest-dev' }}
+  APP_LABEL_PROD: ${{ vars.APP_LABEL_PROD || 'metro-nest-prod' }}
+  
+  # Namespaces
+  OPENSHIFT_NAMESPACE_DEV: ${{ vars.OPENSHIFT_NAMESPACE_DEV || 'metro-dev' }}
+  OPENSHIFT_NAMESPACE_PROD: ${{ vars.OPENSHIFT_NAMESPACE_PROD || 'metro-prod' }}
+  
+  # Kaniko configuration
+  KANIKO_VERBOSITY: ${{ vars.KANIKO_VERBOSITY || 'info' }}
+  KANIKO_SKIP_TLS_VERIFY: ${{ vars.KANIKO_SKIP_TLS_VERIFY || 'true' }}
+  KANIKO_INSECURE: ${{ vars.KANIKO_INSECURE || 'false' }}
+
+jobs:
+  version-tag:
+    runs-on: self-hosted
+    outputs:
+      tag: ${{ steps.generate.outputs.tag }}
+    steps:
+      - name: Start Job to CI/CD metro
+        run: echo 'Start Job to CI/CD metro'
+      
+      - name: Generate version tag
+        id: generate
+        run: |
+          set -euo pipefail
+          TAG=$(date +%y.%m.%d.%H.%M)
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "$TAG" > tag.txt
+          echo "Version: $TAG"
+      
+      - uses: actions/upload-artifact@v4
+        with:
+          name: version-tag
+          path: tag.txt
+          retention-days: 1
+      
+      - name: Job finished
+        if: always()
+        run: echo 'Job finished'
+
+  certifications:
+    runs-on: self-hosted
+    steps:
+      - name: Start Job to CI/CD metro
+        run: echo 'Start Job to CI/CD metro'
+      
+      - name: Get OpenShift certificates
+        run: |
+          set -euo pipefail
+          mkdir -p "${{ github.workspace }}/cas"
+          
+          # Function to validate certificate
+          validate_certificate() {
+              local cert_content="$1"
+              local cert_name="$2"
+              
+              if [ -z "$cert_content" ]; then
+                  echo "⚠️ Variable $cert_name is empty"
+                  return 1
+              fi
+              
+              if [[ ! "$cert_content" =~ "-----BEGIN CERTIFICATE-----" ]] || [[ ! "$cert_content" =~ "-----END CERTIFICATE-----" ]]; then
+                  echo "⚠️ $cert_name does not contain valid certificate headers"
+                  return 1
+              fi
+              
+              echo "✅ $cert_name is valid"
+              return 0
+          }
+          
+          # Validate and load DEV certificate
+          CA_OS_DEV_CONTENT="${{ secrets.CA_OS_DEV }}"
+          if validate_certificate "$CA_OS_DEV_CONTENT" "CA_OS_DEV"; then
+              echo "$CA_OS_DEV_CONTENT" > "${{ github.workspace }}/cas/ca_os_dev.crt"
+              echo "✅ DEV certificate saved successfully"
+          else
+              echo "⚠️ Attempting to obtain DEV certificate via openssl fallback..."
+              if [ -n "${{ env.OPENSHIFT_REPOSITORY_SERVER_DEV }}" ]; then
+                  echo | openssl s_client -connect ${{ env.OPENSHIFT_REPOSITORY_SERVER_DEV }} 2>/dev/null | openssl x509 > "${{ github.workspace }}/cas/ca_os_dev.crt"
+                  if [ -s "${{ github.workspace }}/cas/ca_os_dev.crt" ]; then
+                      echo "✅ DEV certificate obtained via openssl"
+                  else
+                      echo "❌ Error: Could not obtain DEV certificate"
+                      exit 1
+                  fi
+              else
+                  echo "❌ Error: OPENSHIFT_REPOSITORY_SERVER_DEV not configured"
+                  exit 1
+              fi
+          fi
+          
+          # Validate and load PROD certificate
+          CA_OS_PROD_CONTENT="${{ secrets.CA_OS_PROD }}"
+          if validate_certificate "$CA_OS_PROD_CONTENT" "CA_OS_PROD"; then
+              echo "$CA_OS_PROD_CONTENT" > "${{ github.workspace }}/cas/ca_os_prod.crt"
+              echo "✅ PROD certificate saved successfully"
+          else
+              echo "⚠️ Attempting to obtain PROD certificate via openssl fallback..."
+              if [ -n "${{ env.OPENSHIFT_REPOSITORY_SERVER_PROD }}" ]; then
+                  echo | openssl s_client -connect ${{ env.OPENSHIFT_REPOSITORY_SERVER_PROD }} 2>/dev/null | openssl x509 > "${{ github.workspace }}/cas/ca_os_prod.crt"
+                  if [ -s "${{ github.workspace }}/cas/ca_os_prod.crt" ]; then
+                      echo "✅ PROD certificate obtained via openssl"
+                  else
+                      echo "❌ Error: Could not obtain PROD certificate"
+                      exit 1
+                  fi
+              else
+                  echo "❌ Error: OPENSHIFT_REPOSITORY_SERVER_PROD not configured"
+                  exit 1
+              fi
+          fi
+          
+          # Verify certificate files exist and are not empty
+          for cert_file in ca_os_dev.crt ca_os_prod.crt; do
+              if [ ! -f "${{ github.workspace }}/cas/$cert_file" ] || [ ! -s "${{ github.workspace }}/cas/$cert_file" ]; then
+                  echo "❌ Error: File $cert_file does not exist or is empty"
+                  exit 1
+              else
+                  echo "✅ Verified: $cert_file exists and contains data"
+                  echo "📊 Size: $(stat -c%s "${{ github.workspace }}/cas/$cert_file") bytes"
+              fi
+          done
+          
+          echo "🎉 All certificates have been configured successfully"
+      
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openshift-certificates
+          path: ${{ github.workspace }}/cas
+          retention-days: 1
+      
+      - name: Job finished
+        if: always()
+        run: echo 'Job finished'
+
+  build-image-test:
+    runs-on: self-hosted
+    needs: [version-tag, certifications]
+    if: github.event.pull_request.base.ref == 'MetroNest'
+    steps:
+      - name: Start Job to CI/CD metro
+        run: echo 'Start Job to CI/CD metro'
+      
+      - uses: actions/checkout@v4
+      
+      - uses: actions/download-artifact@v4
+        with:
+          name: version-tag
+          path: ${{ github.workspace }}
+      
+      - uses: actions/download-artifact@v4
+        with:
+          name: openshift-certificates
+          path: ${{ github.workspace }}/cas
+      
+      - name: Build and push test image
+        run: |
+          set -euo pipefail
+          
+          # Validate tag file
+          if [ ! -f "${{ github.workspace }}/tag.txt" ]; then
+              echo "❌ Error: tag.txt file not found"
+              ls -la "${{ github.workspace }}/" || echo "Error listing workspace"
+              exit 1
+          fi
+          
+          TAG=$(cat "${{ github.workspace }}/tag.txt")
+          echo "🏷️ Using tag: $TAG"
+          
+          # Validate certificates
+          if [ ! -f "${{ github.workspace }}/cas/ca_os_dev.crt" ]; then
+              echo "❌ Error: ca_os_dev.crt certificate not found"
+              echo "📂 Contents of cas directory:"
+              ls -la "${{ github.workspace }}/cas/" || echo "cas directory does not exist"
+              exit 1
+          fi
+          
+          echo "✅ Certificates verified successfully"
+          echo "📊 Size ca_os_dev.crt: $(stat -c%s "${{ github.workspace }}/cas/ca_os_dev.crt") bytes"
+          
+          # Configure environment file
+          cd "${{ env.DOCKER_DIR }}"
+          if [ -f .env ]; then
+              rm .env
+          fi
+          if [ -f .env_qa ]; then
+              cp .env_qa .env
+              echo "✅ Environment file configured for QA"
+          else
+              echo "⚠️ Warning: .env_qa file not found"
+          fi
+          
+          # Prepare Docker authentication
+          mkdir -p "${{ github.workspace }}/.docker"
+          
+          cat > "${{ github.workspace }}/.docker/config.json" <<EOF
+          {
+            "auths": {
+              "${{ env.OPENSHIFT_REPOSITORY_SERVER_DEV }}": {
+                "username": "${{ env.OPENSHIFT_USER_DEV }}",
+                "password": "${{ secrets.OPENSHIFT_TOKEN_DEV }}"
+              }
+            }
+          }
+          EOF
+          
+          # Build Kaniko command
+          KANIKO_CMD="docker run --rm"
+          
+          # Fallback system for registry variables
+          if [ -n "${{ env.REG_HOST_DEV }}" ] && [ -n "${{ env.REG_IP_DEV }}" ]; then
+              REG_HOST_FINAL="${{ env.REG_HOST_DEV }}"
+              REG_IP_FINAL="${{ env.REG_IP_DEV }}"
+              echo "Using configured host: $REG_HOST_FINAL:$REG_IP_FINAL"
+          else
+              echo "⚠️ REG_HOST/REG_IP variables empty, extracting from OpenShift server..."
+              
+              REG_HOST_FINAL=$(echo "${{ env.OPENSHIFT_REPOSITORY_SERVER_DEV }}" | sed 's|https\?://||' | cut -d: -f1)
+              REG_IP_FINAL=$(nslookup "$REG_HOST_FINAL" 2>/dev/null | grep "Address:" | tail -1 | awk '{print $2}' || echo "127.0.0.1")
+              
+              echo "Auto-detected: $REG_HOST_FINAL:$REG_IP_FINAL"
+          fi
+          
+          # Always include --add-host
+          KANIKO_CMD="$KANIKO_CMD --add-host \"$REG_HOST_FINAL:$REG_IP_FINAL\""
+          
+          # FIX: Corrected destination path - no duplicate server prefix
+          KANIKO_CMD="$KANIKO_CMD \
+            -v \"${{ github.workspace }}:/workspace\" \
+            -v \"${{ github.workspace }}/cas:/kaniko/ssl/certs\" \
+            -v \"${{ github.workspace }}/.docker:/kaniko/.docker\" \
+            -e \"SSL_CERT_DIR=/kaniko/ssl/certs\" \
+            gcr.io/kaniko-project/executor:debug \
+            --context=dir:///workspace/${{ env.DOCKER_DIR }} \
+            --dockerfile=/workspace/${{ env.DOCKER_DIR }}/Dockerfile \
+            --destination=${{ env.OPENSHIFT_REPOSITORY_SERVER_DEV }}/${{ env.OPENSHIFT_REPOSITORY_IMAGE_DEV }}:${TAG} \
+            --verbosity=${{ env.KANIKO_VERBOSITY }} \
+            --skip-tls-verify=${{ env.KANIKO_SKIP_TLS_VERIFY }} \
+            --insecure=${{ env.KANIKO_INSECURE }}"
+          
+          echo "🚀 Executing Kaniko..."
+          eval $KANIKO_CMD
+          
+          echo "🎉 Test image built successfully with TAG $TAG"
+      
+      - name: Job finished
+        if: always()
+        run: echo 'Job finished'
+
+  deploy-test-oc:
+    runs-on: self-hosted
+    needs: [version-tag, build-image-test]
+    if: github.event.pull_request.base.ref == 'MetroNest'
+    steps:
+      - name: Start Job to CI/CD metro
+        run: echo 'Start Job to CI/CD metro'
+      
+      - uses: actions/checkout@v4
+      
+      - uses: actions/download-artifact@v4
+        with:
+          name: version-tag
+          path: ${{ github.workspace }}
+            ######################
+      - name: Debug - Verificar archivos disponibles
+        run: |
+          echo "=== 📁 Directorio actual ==="
+          pwd
+          
+          echo "=== 📁 Listando todos los archivos ==="
+          ls -la
+          
+          echo "=== 📁 Archivos .yml en el directorio ==="
+          ls -la *.yml || echo "No hay archivos .yml"
+          
+          echo "=== 📁 Buscando archivos YAML en todo el workspace ==="
+          find ${{ github.workspace }} -name "*.yml" -o -name "*.yaml" | head -20
+  ######################
+      
+      - name: Job finished
+        if: always()
+        run: echo 'Job finished'
+
+  build-image-prod:
+    runs-on: self-hosted
+    needs: [version-tag, certifications]
+    if: github.event.pull_request.base.ref == 'main'
+    steps:
+      - name: Start Job to CI/CD metro
+        run: echo 'Start Job to CI/CD metro'
+      
+      - uses: actions/checkout@v4
+      
+      - uses: actions/download-artifact@v4
+        with:
+          name: version-tag
+          path: ${{ github.workspace }}
+      
+      - uses: actions/download-artifact@v4
+        with:
+          name: openshift-certificates
+          path: ${{ github.workspace }}/cas
+      
+      - name: Build and push production image
+        run: |
+          set -euo pipefail
+          
+          # Validate tag file
+          if [ ! -f "${{ github.workspace }}/tag.txt" ]; then
+              echo "❌ Error: tag.txt file not found"
+              ls -la "${{ github.workspace }}/" || echo "Error listing workspace"
+              exit 1
+          fi
+          
+          TAG=$(cat "${{ github.workspace }}/tag.txt")
+          echo "🏷️ Using tag: $TAG"
+          
+          # Validate certificates
+          if [ ! -f "${{ github.workspace }}/cas/ca_os_prod.crt" ]; then
+              echo "❌ Error: ca_os_prod.crt certificate not found"
+              echo "📂 Contents of cas directory:"
+              ls -la "${{ github.workspace }}/cas/" || echo "cas directory does not exist"
+              exit 1
+          fi
+          
+          echo "✅ Certificates verified successfully"
+          echo "📊 Size ca_os_prod.crt: $(stat -c%s "${{ github.workspace }}/cas/ca_os_prod.crt") bytes"
+          
+          # Configure environment file
+          cd "${{ env.DOCKER_DIR }}"
+          if [ -f .env ]; then
+              rm .env
+          fi
+          if [ -f .env_prod ]; then
+              cp .env_prod .env
+              echo "✅ Environment file configured for PROD"
+          else
+              echo "⚠️ Warning: .env_prod file not found"
+          fi
+          
+          # Prepare Docker authentication
+          mkdir -p "${{ github.workspace }}/.docker"
+          
+          cat > "${{ github.workspace }}/.docker/config.json" <<EOF
+          {
+            "auths": {
+              "${{ env.OPENSHIFT_REPOSITORY_SERVER_PROD }}": {
+                "username": "${{ env.OPENSHIFT_USER_PROD }}",
+                "password": "${{ secrets.OPENSHIFT_TOKEN_PROD }}"
+              }
+            }
+          }
+          EOF
+          
+          # Build Kaniko command
+          KANIKO_CMD="docker run --rm"
+          
+          # Fallback system for registry variables
+          if [ -n "${{ env.REG_HOST_PROD }}" ] && [ -n "${{ env.REG_IP_PROD }}" ]; then
+              REG_HOST_FINAL="${{ env.REG_HOST_PROD }}"
+              REG_IP_FINAL="${{ env.REG_IP_PROD }}"
+              echo "Using configured host: $REG_HOST_FINAL:$REG_IP_FINAL"
+          else
+              echo "⚠️ REG_HOST/REG_IP variables empty, extracting from OpenShift server..."
+              
+              REG_HOST_FINAL=$(echo "${{ env.OPENSHIFT_REPOSITORY_SERVER_PROD }}" | sed 's|https\?://||' | cut -d: -f1)
+              REG_IP_FINAL=$(nslookup "$REG_HOST_FINAL" 2>/dev/null | grep "Address:" | tail -1 | awk '{print $2}' || echo "127.0.0.1")
+              
+              echo "Auto-detected: $REG_HOST_FINAL:$REG_IP_FINAL"
+          fi
+          
+          # Always include --add-host
+          KANIKO_CMD="$KANIKO_CMD --add-host \"$REG_HOST_FINAL:$REG_IP_FINAL\""
+          
+          # FIX: Corrected destination path - no duplicate server prefix
+          KANIKO_CMD="$KANIKO_CMD \
+            -v \"${{ github.workspace }}:/workspace\" \
+            -v \"${{ github.workspace }}/cas:/kaniko/ssl/certs\" \
+            -v \"${{ github.workspace }}/.docker:/kaniko/.docker\" \
+            -e \"SSL_CERT_DIR=/kaniko/ssl/certs\" \
+            gcr.io/kaniko-project/executor:debug \
+            --context=dir:///workspace/${{ env.DOCKER_DIR }} \
+            --dockerfile=/workspace/${{ env.DOCKER_DIR }}/Dockerfile \
+            --destination=${{ env.OPENSHIFT_REPOSITORY_SERVER_PROD }}/${{ env.OPENSHIFT_REPOSITORY_IMAGE_PROD }}:${TAG} \
+            --verbosity=${{ env.KANIKO_VERBOSITY }} \
+            --skip-tls-verify=${{ env.KANIKO_SKIP_TLS_VERIFY }} \
+            --insecure=${{ env.KANIKO_INSECURE }}"
+          
+          echo "🚀 Executing Kaniko..."
+          eval $KANIKO_CMD
+          
+          echo "🎉 Production image built successfully with TAG $TAG"
+      
+      - name: Job finished
+        if: always()
+        run: echo 'Job finished'
+
+  deploy-prod-oc:
+    runs-on: self-hosted
+    needs: [version-tag, build-image-prod]
+    if: github.event.pull_request.base.ref == 'main'
+    steps:
+      - name: Start Job to CI/CD metro
+        run: echo 'Start Job to CI/CD metro'
+      
+      - uses: actions/checkout@v4
+      
+      - uses: actions/download-artifact@v4
+        with:
+          name: version-tag
+          path: ${{ github.workspace }}
+      
+      - name: Deploy to OpenShift PROD
+        run: |
+          set -euo pipefail
+          
+          TAG=$(cat "${{ github.workspace }}/tag.txt")
+          echo "🚀 Deploying with TAG: $TAG"
+          
+          # Login to OpenShift
+          oc login --token="${{ secrets.OPENSHIFT_TOKEN_PROD }}" \
+                   --server=${{ env.OPENSHIFT_SERVER_PROD }} \
+                   --insecure-skip-tls-verify=true
+          
+          # Select project
+          oc project ${{ env.OPENSHIFT_NAMESPACE_PROD }}
+          
+          # Update deployment manifest with tag
+          sed -i "s/_._._._._/${TAG}/g" deploy-prod.yml
+          
+          # Apply configurations
+          oc apply -f deploy-prod.yml
+          
+          if [ -f service_oc_prod.yml ]; then
+              oc apply -f service_oc_prod.yml
+              echo "✅ Service applied"
+          fi
+          
+          if [ -f route_oc_prod.yml ]; then
+              oc apply -f route_oc_prod.yml
+              echo "✅ Route applied"
+          fi
+          
+          if [ -f secret_oc_prod.yml ]; then
+              oc apply -f secret_oc_prod.yml
+              echo "✅ Secret applied"
+          fi
+          
+          # Verify rollout
+          oc rollout status deployment/${{ env.DEPLOYMENT_NAME_PROD }} \
+                           --timeout=300s
+          
+          # Show final status
+          oc get pods -l app=${{ env.APP_LABEL_PROD }}
+          
+          echo "✅ Deployed to production environment with TAG $TAG"
+      
+      - name: Job finished
+        if: always()
+        run: echo 'Job finished'
