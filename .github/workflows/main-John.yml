@@ -318,7 +318,7 @@ jobs:
           
           echo "=== 📁 Buscando archivos YAML en todo el workspace ==="
           find ${{ github.workspace }} -name "*.yml" -o -name "*.yaml" | head -20
-  ######################
+  #######################
       
       - name: Job finished
         if: always()
