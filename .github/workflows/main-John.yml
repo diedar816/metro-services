@@ -319,7 +319,92 @@ jobs:
           echo "=== 📁 Buscando archivos YAML en todo el workspace ==="
           find ${{ github.workspace }} -name "*.yml" -o -name "*.yaml" | head -20
   #######################
-      
+      - name: Deploy to OpenShift TEST
+        run: |
+          set -euo pipefail
+          
+          # Definir paths absolutos para todos los archivos
+          WORKSPACE="${{ github.workspace }}"
+          TAG_FILE="${WORKSPACE}/tag.txt"
+          DEPLOY_FILE="${WORKSPACE}/deploy-dev.yml"
+          SERVICE_FILE="${WORKSPACE}/service_oc_dev.yml"
+          ROUTE_FILE="${WORKSPACE}/route_oc_dev.yml"
+          
+          # Verificar y leer el TAG
+          if [ ! -f "$TAG_FILE" ]; then
+              echo "❌ Error: tag.txt no encontrado"
+              exit 1
+          fi
+          
+          TAG=$(cat "$TAG_FILE")
+          echo "🚀 Deploying to TEST with TAG: $TAG"
+          
+          # Login to OpenShift
+          echo "🔐 Logging into OpenShift DEV..."
+          oc login --token="${{ secrets.OPENSHIFT_TOKEN_DEV }}" \
+                  --server=${{ env.OPENSHIFT_SERVER_DEV }} \
+                  --insecure-skip-tls-verify=true
+          
+          # Select project
+          echo "📁 Selecting project: ${{ env.OPENSHIFT_NAMESPACE_DEV }}"
+          oc project ${{ env.OPENSHIFT_NAMESPACE_DEV }}
+          
+          # Update and apply deployment manifest
+          echo "📝 Updating deployment manifest with TAG: $TAG"
+          if [ -f "$DEPLOY_FILE" ]; then
+              sed -i "s/_._._._._/${TAG}/g" "$DEPLOY_FILE"
+              echo "🚀 Applying deployment..."
+              oc apply -f "$DEPLOY_FILE"
+              echo "✅ Deployment applied successfully"
+          else
+              echo "❌ Error: $DEPLOY_FILE not found"
+              exit 1
+          fi
+          
+          # Apply service if exists
+          if [ -f "$SERVICE_FILE" ]; then
+              echo "🔧 Applying service configuration..."
+              oc apply -f "$SERVICE_FILE"
+              echo "✅ Service applied"
+          else
+              echo "⚠️  Warning: service_oc_dev.yml not found, skipping service creation"
+          fi
+          
+          # Apply route if exists
+          if [ -f "$ROUTE_FILE" ]; then
+              echo "🌐 Applying route configuration..."
+              oc apply -f "$ROUTE_FILE"
+              echo "✅ Route applied"
+              
+              # Mostrar la URL de la ruta si se creó
+              echo "📍 Route URL:"
+              oc get route -l app=${{ env.APP_LABEL_DEV }} -o jsonpath='{.items[0].spec.host}' || true
+              echo ""
+          else
+              echo "⚠️  Warning: route_oc_dev.yml not found, skipping route creation"
+          fi
+          
+          # Verify rollout
+          echo "⏳ Waiting for deployment rollout to complete..."
+          if oc rollout status deployment/${{ env.DEPLOYMENT_NAME_DEV }} --timeout=300s; then
+              echo "✅ Deployment rollout completed successfully"
+          else
+              echo "❌ Deployment rollout failed or timed out"
+              echo "Current pod status:"
+              oc get pods -l app=${{ env.APP_LABEL_DEV }}
+              exit 1
+          fi
+          
+          # Show final status
+          echo "📊 Final deployment status:"
+          oc get deployment ${{ env.DEPLOYMENT_NAME_DEV }}
+          
+          echo "📦 Pod status:"
+          oc get pods -l app=${{ env.APP_LABEL_DEV }}
+          
+          # Obtener logs del pod más reciente (útil para debugging)
+          echo "📝 Recent pod logs (last 20 lines):"
+          oc logs -l app=${{ env.APP_LABEL_DEV }} --tail=20 || echo "No logs available yet"
       - name: Job finished
         if: always()
         run: echo 'Job finished'
