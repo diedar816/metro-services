@@ -11,6 +11,7 @@ import { ConfigModule } from "@nestjs/config";
 import { AusentismoController } from "./usuarios/controllers/ausentismo.controller";
 import { LdapController } from "./usuarios/controllers/ldap.controller";
 import { EmailsModule } from './emails/emails.module';
+import { SmsModule } from './sms/sms.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { EmailsModule } from './emails/emails.module';
     UsuariosModule,
     SeccionalesModule,
     EmailsModule,
+    SmsModule,
   ],
   controllers: [
     UsuariosController,

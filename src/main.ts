@@ -39,6 +39,7 @@ async function bootstrap() {
     )
     .setVersion("1.0")
     .addApiKey({ type: "apiKey", name: "x-api-key", in: "header" }, "API-KEY")
+    .addSecurity('Basic-auth', { type: 'http', scheme: 'basic' }) // ✅
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerOptions);
